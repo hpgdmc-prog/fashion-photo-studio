@@ -138,6 +138,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 <header class="top"><div class="wrap">
   <div class="brand"><small>Fashion Samsungdong</small><b>홍보사진 스튜디오</b></div>
   <div class="spacer"></div>
+  <button class="icon-btn" id="installBtn" style="display:none">⬇︎ 앱으로 설치</button>
   <button class="icon-btn" id="openSettings">⚙︎ 설정</button>
 </div></header>
 
@@ -309,12 +310,18 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
   </div>
 </div></dialog>
 
+<dialog id="installDlg"><div class="dlg">
+  <h3>앱으로 설치하기</h3>
+  <p class="hint">설치하면 홈 화면·Dock 아이콘으로 바로 열려요. 쓰는 기기에 맞는 방법을 따라 해 주세요.</p>
+  <div id="installSteps"></div>
+  <div class="sect"><div class="row"><div class="spacer"></div><button class="btn main sm" style="flex:0 0 auto;height:42px" onclick="document.getElementById('installDlg').close()">닫기</button></div></div>
+</div></dialog>
 <div class="viewer" id="viewer"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -985,6 +992,31 @@ document.querySelectorAll('[data-test]').forEach(b => b.onclick = async () => {
 });
 
 renderEst();
+
+/* ---------------- 앱으로 설치 ---------------- */
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let deferredInstall = null;
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+const isMacSafari = !isIOS && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
+function installGuide(){
+  const steps = [];
+  if(isIOS) steps.push(['아이폰·아이패드 (사파리)', ['사파리에서 이 주소를 열어요.', '아래쪽 <b>공유</b> 버튼(네모에 화살표)을 눌러요.', '<b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 눌러요.']]);
+  else if(isAndroid) steps.push(['안드로이드 (크롬)', ['크롬에서 이 주소를 열어요.', '주소창 오른쪽 <b>⋮ 더보기</b>를 눌러요.', '<b>설치 및 바로가기 만들기</b> → <b>설치</b>를 눌러요.']]);
+  else if(isMacSafari) steps.push(['맥 (사파리, macOS 소노마 14 이상)', ['사파리에서 이 주소를 열어요.', '맨 위 메뉴에서 <b>파일 → Dock에 추가</b>를 눌러요.', '이름을 확인하고 <b>추가</b>를 눌러요. Dock과 응용 프로그램 폴더에 생겨요.']]);
+  else steps.push(['PC·맥 (크롬)', ['크롬에서 이 주소를 열어요.', '주소창 오른쪽 <b>설치 아이콘</b>을 누르거나, 오른쪽 위 <b>⋮ 더보기 → 전송, 저장, 공유 → 페이지를 앱으로 설치</b>를 눌러요.', '<b>설치</b>를 눌러요. 바탕화면·응용 프로그램에서 열 수 있어요.']]);
+  steps.push(['다른 기기에서 열 때', ['아래 주소를 그 기기의 사파리나 크롬 주소창에 입력해요.', `<b>${esc(location.origin + location.pathname)}</b>`]]);
+  $('#installSteps').innerHTML = steps.map(([t, li]) => `<div class="sect"><h4>${t}</h4><ol class="note" style="margin:0;padding-left:20px;font-size:14px;color:var(--ink2);line-height:1.7">${li.map(x => `<li>${x}</li>`).join('')}</ol></div>`).join('');
+}
+if(!isStandalone()) $('#installBtn').style.display = '';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installBtn').style.display = ''; });
+window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBtn').style.display = 'none'; toast('설치했어요. 이제 아이콘으로 열 수 있어요'); });
+$('#installBtn').onclick = async () => {
+  if(deferredInstall){ deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; return; }
+  installGuide(); $('#installDlg').showModal();
+};
+$('#installDlg').addEventListener('click', e => { if(e.target.id === 'installDlg') e.target.close(); });
 
 /* ---------------- 홈 화면 앱 ---------------- */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
