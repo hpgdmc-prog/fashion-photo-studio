@@ -314,7 +314,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -722,8 +722,9 @@ async function compose(im, pf, it){
 
   if(frame === 'sticker'){
     const m = 36; x.fillStyle = '#FBF3EA'; x.fillRect(0, 0, W, H);
-    const lh = H >= 1800 ? 300 : 220;
-    x.save(); roundRect(x, m, m, W - m * 2, H - m * 2 - lh + 40, 34); x.clip(); photoArea(x, im, m, m, W - m * 2, H - m * 2 - lh + 40); x.restore();
+    const lh = H >= 1800 ? 300 : 236;
+    const ph = H - m * 2 - lh;
+    x.save(); roundRect(x, m, m, W - m * 2, ph, 34); x.clip(); photoArea(x, im, m, m, W - m * 2, ph); x.restore();
     // 스티커
     const r = 96, cx = W - m - r - 18, cy = m + r + 18;
     x.save(); x.translate(cx, cy); x.rotate(-.18);
@@ -734,15 +735,16 @@ async function compose(im, pf, it){
     sl.forEach((s, i) => x.fillText(s, 0, (i - (sl.length - 1) / 2) * 42));
     x.restore();
     // 라벨
-    const ly = H - m - lh + 70;
-    x.fillStyle = '#ffffff'; roundRect(x, m + 30, ly, W - (m + 30) * 2, lh - 100, 26); x.fill();
-    x.strokeStyle = '#EADCCB'; x.lineWidth = 2; roundRect(x, m + 30, ly, W - (m + 30) * 2, lh - 100, 26); x.stroke();
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    const fs = fitText(x, name, W - 220, 50, SANS, 800, 30); x.fillStyle = ink; x.font = `800 ${fs}px ${SANS}`;
-    x.fillText(name, W / 2, ly + 30 + fs);
     const sub = [it.color, priceLine(it)].filter(Boolean).join('  ·  ');
-    if(sub){ x.font = `600 28px ${SANS}`; x.fillStyle = accD; x.fillText(sub, W / 2, ly + 30 + fs + 46); }
-    brandMark(x, W, H - 26, '#b9ab98', 'center', 15);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    const fs = fitText(x, name, W - 220, 50, SANS, 800, 30);
+    const ch = sub ? fs + 96 : fs + 56, ly = m + ph + (lh - 34 - ch) / 2;
+    x.fillStyle = '#ffffff'; roundRect(x, m + 30, ly, W - (m + 30) * 2, ch, 26); x.fill();
+    x.strokeStyle = '#EADCCB'; x.lineWidth = 2; roundRect(x, m + 30, ly, W - (m + 30) * 2, ch, 26); x.stroke();
+    x.fillStyle = ink; x.font = `800 ${fs}px ${SANS}`;
+    x.fillText(name, W / 2, ly + 24 + fs * .86);
+    if(sub){ x.font = `600 28px ${SANS}`; x.fillStyle = accD; x.fillText(sub, W / 2, ly + 24 + fs * .86 + 46); }
+    brandMark(x, W, H - 24, '#b9ab98', 'center', 15);
   }
   return c;
 }
