@@ -173,6 +173,15 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 .lib-i img{width:100%;height:170px;object-fit:contain;background:#f3eee7;border-radius:12px}
 .lib-i b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-i small{color:var(--ink3)}
+.multi{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:9px}
+.multi[hidden],.setbar[hidden]{display:none}
+.multi span,.setbar span{font-size:12.5px;color:var(--ink3);line-height:1.5}
+.multi label{display:flex;gap:9px;align-items:flex-start;line-height:1.45;cursor:pointer}
+.multi input{flex:0 0 19px;width:19px;height:19px;margin:1px 0 0}
+.setbar{border:1.5px solid #ead9c7;background:#fffaf4;border-radius:16px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
+.setbar b{display:block;font-size:15px;margin-bottom:3px}
+.setbar .row{flex-wrap:wrap}
+.setbar .btn{flex:0 0 auto;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -194,13 +203,18 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
   <!-- 1. 사진 -->
   <section class="card">
     <h2><span class="num">1</span>옷 사진 올리기</h2>
-    <p class="hint">한 벌 기준으로 앞면 사진 1장이면 충분해요. 뒷면·디테일 사진을 함께 넣으면(최대 4장) 옷 모양이 더 정확하게 나와요.</p>
+    <p class="hint">1장도 되고, 한 번에 10장까지 올릴 수 있어요. 사진마다 홍보사진을 만들어 드려요. AI로 만들 때는 한 벌의 앞면·뒷면·디테일 사진을 올려 주세요(앞에서 4장까지 참고).</p>
     <div class="drop" id="drop">
       <b>사진을 여기에 놓거나 눌러서 고르기</b>
       <span>JPG · PNG · HEIC(아이폰은 자동 변환) · 제미나이 앱에서 만든 사진도 돼요</span>
       <input type="file" id="file" accept="image/*" multiple hidden>
     </div>
     <div class="thumbs" id="thumbs"></div>
+    <div class="multi" id="multiOpt" hidden>
+      <b>사진이 여러 장일 때</b><span>사진을 누르면 맨 앞(대표)으로 가요.</span>
+      <label><input type="checkbox" id="optMulti"> 여러 장을 모은 사진도 1장 만들기 (앞에서 6장까지)</label>
+      <label><input type="checkbox" id="optFirst"> 글자와 가격은 첫 장에만 넣고, 나머지는 옷만 깔끔하게</label>
+    </div>
   </section>
 
   <!-- 2. 상품 정보 -->
@@ -291,6 +305,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
   <section class="card" id="resultCard">
     <h2>만든 홍보사진</h2>
     <p class="hint">사진을 누르면 크게 보여요. 휴대폰에서는 ‘공유’로 밴드·블로그 앱에 바로 보낼 수 있어요.</p>
+    <div class="setbar" id="setBar" hidden></div>
     <div class="results" id="results"><div class="empty">아직 만든 사진이 없어요. 아래 버튼을 눌러 시작해 보세요.</div></div>
   </section>
 
@@ -397,7 +412,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -456,6 +471,7 @@ const ST = Object.assign({
 if(!FRAMES.some(f => f[0] === ST.frame)) ST.frame = 'poster'; // 예전 디자인 이름이 저장돼 있으면 새 디자인으로
 let PHOTOS = []; // {url, b64, blob, w, h}
 let RESULTS = []; // {id, scene, engine, status, src(img), outputs:[{pid, url, blob}], err}
+const MAX_PHOTOS = 10, AI_PHOTOS = 4, MULTI_MAX = 6; // 올리는 사진 · AI에 보내는 사진 · 한 장에 모으는 사진
 const saveState = () => LS.set('state', ST);
 
 /* ---------------- 유틸 ---------------- */
@@ -485,13 +501,13 @@ showPurpose(); $('#iType').addEventListener('change', () => { showPurpose(); if(
 /* ---------------- 사진 올리기 ---------------- */
 const drop = $('#drop'), file = $('#file');
 drop.onclick = () => file.click();
-file.onchange = () => { addFiles(file.files); file.value = ''; };
+file.onchange = () => { addFiles([...file.files]); file.value = ''; }; // 비우기 전에 복사해 둬야 여러 장이 모두 들어가요
 ['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', ev => addFiles(ev.dataTransfer.files));
+drop.addEventListener('drop', ev => addFiles([...ev.dataTransfer.files]));
 async function addFiles(list){
   for(const f of list){
-    if(PHOTOS.length >= 4){ toast('사진은 4장까지 넣을 수 있어요'); break; }
+    if(PHOTOS.length >= MAX_PHOTOS){ toast(`사진은 ${MAX_PHOTOS}장까지 넣을 수 있어요`); break; }
     if(!f.type.startsWith('image/')) continue;
     try{
       const url = URL.createObjectURL(f);
@@ -508,9 +524,11 @@ async function addFiles(list){
 }
 function renderThumbs(){
   const box = $('#thumbs'); box.innerHTML = '';
+  $('#multiOpt').hidden = PHOTOS.length < 2; renderCopy();
   PHOTOS.forEach((p, i) => {
-    const d = el('div', { class:'thumb' }, `<img src="${p.url}" alt=""><em>${i === 0 ? '대표' : '참고 ' + i}</em>`);
+    const d = el('div', { class:'thumb' }, `<img src="${p.url}" alt=""><em>${i === 0 ? '대표' : (i + 1) + '번'}</em>`);
     const b = el('button', { title:'빼기' }, '✕'); b.onclick = () => { URL.revokeObjectURL(p.url); PHOTOS.splice(i, 1); renderThumbs(); renderEst(); };
+    if(i){ const im = d.querySelector('img'); im.style.cursor = 'pointer'; im.onclick = () => { PHOTOS.unshift(PHOTOS.splice(i, 1)[0]); renderThumbs(); renderEst(); }; }
     d.appendChild(b); box.appendChild(d);
   });
 }
@@ -567,6 +585,8 @@ async function copyGeminiPrompt(id){
 optCards($('#scenes'), SCENES, 'scenes');
 optCards($('#platforms'), PLATFORMS, 'platforms');
 chips($('#ageChips'), AGES, 'age'); chips($('#shotChips'), SHOTS, 'shot'); chips($('#mbgChips'), MBG, 'mbg');
+$('#optMulti').checked = ST.multi !== false; $('#optMulti').onchange = e => { ST.multi = e.target.checked; saveState(); };
+$('#optFirst').checked = !!ST.first; $('#optFirst').onchange = e => { ST.first = e.target.checked; saveState(); rerenderOutputs(); };
 $('#cutBg').checked = ST.cut !== false;
 $('#cutBg').onchange = e => { ST.cut = e.target.checked; saveState(); };
 chips($('#placeChips'), PLACES, 'place'); chips($('#frameChips'), FRAMES, 'frame'); chips($('#toneChips'), TONE_CHIPS, 'tone'); chips($('#engineChips'), ENGINES, 'engine');
@@ -665,7 +685,7 @@ function findImage(o, depth = 0){
 async function readJson(res){ const txt = await res.text(); let j = null; try{ j = JSON.parse(txt); }catch(e){} return { txt, j }; }
 async function callGemini(prompt, aspect){
   const key = KEYS.gemini, model = S.geminiModel || DEF.geminiModel, size = S.geminiSize || '2K';
-  const imgs = PHOTOS.map(p => ({ mime:'image/jpeg', data:p.b64 }));
+  const imgs = PHOTOS.slice(0, AI_PHOTOS).map(p => ({ mime:'image/jpeg', data:p.b64 }));
   const base = 'https://generativelanguage.googleapis.com/v1beta';
   const tries = [
     { url:`${base}/interactions`, body:{ model, input:[{ type:'text', text:prompt }, ...imgs.map(i => ({ type:'image', mime_type:i.mime, data:i.data }))], response_format:{ type:'image', aspect_ratio:aspect, image_size:size } } },
@@ -689,7 +709,7 @@ async function callOpenAI(prompt){
   const build = (full) => {
     const fd = new FormData();
     fd.append('model', model); fd.append('prompt', prompt);
-    PHOTOS.forEach((p, i) => fd.append('image[]', p.blob, `photo${i + 1}.jpg`));
+    PHOTOS.slice(0, AI_PHOTOS).forEach((p, i) => fd.append('image[]', p.blob, `photo${i + 1}.jpg`));
     if(full){ fd.append('size', '1024x1536'); fd.append('quality', S.openaiQuality || 'high'); fd.append('n', '1'); }
     return fd;
   };
@@ -904,7 +924,7 @@ function flushPlate(){
 function addPart(l){ // 옷·확대 사진: 지금까지 그린 바탕을 한 층으로 굳히고 그 위에 올려요
   flushPlate(); const x = REC.c.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, REC.c.width, REC.c.height); x.restore(); REC.doc.layers.push(l); addPlate();
 }
-function subject(x, im, X, Y, w, h, o = {}){ addPart({ type:'subj', X, Y, w, h, v:o.v ?? .5, arch:!!o.arch, r:o.r || 0, dark:!!o.dark, soft:!!o.soft, cut:!!im.isCut }); }
+function subject(x, im, X, Y, w, h, o = {}){ addPart({ type:'subj', X, Y, w, h, v:o.v ?? .5, arch:!!o.arch, r:o.r || 0, dark:!!o.dark, soft:!!o.soft, cut:!!im.isCut, ...(o.i === undefined ? {} : { im, i:o.i }) }); }
 // 글자 한 줄: 폭(max)을 넘으면 줄여서 넣고, 차지한 폭을 돌려줘요
 function put(x, s, px, y, o){
   if(!s) return 0;
@@ -982,7 +1002,7 @@ function renderDoc(x, doc, im, k = 1){
   for(const L of doc.layers){
     if(L.type === 'plate'){ if(first){ first = false; if(doc.bg) drawBg(x, doc); else x.drawImage(L.img, 0, 0, doc.w, doc.h); } else if(doc.deco !== false) x.drawImage(L.img, 0, 0, doc.w, doc.h); }
     else if(L.hide) continue;
-    else if(L.type === 'subj') drawSubj(x, L, im);
+    else if(L.type === 'subj') drawSubj(x, L, L.im || im);
     else if(L.type === 'crop') drawCrop(x, L, im);
     else drawText(x, L);
   }
@@ -993,7 +1013,7 @@ function docFonts(doc){ return Promise.race([Promise.all(doc.layers.filter(l => 
 async function docCanvas(doc, im){
   await docFonts(doc); const c = document.createElement('canvas'); c.width = doc.w; c.height = doc.h; renderDoc(c.getContext('2d'), doc, im); return c;
 }
-async function compose(im, pf, it){ return docCanvas(await buildDoc(im, pf, it), im); }
+async function compose(im, pf, it, o){ return docCanvas(await buildDoc(im, pf, it, o), im); }
 /* ---- 홍보 디자인: 글자는 크게 하나, 색은 뚜렷하게, 가격은 한눈에 ---- */
 const DISP = '"Anton", Pretendard, sans-serif', DIDOT = '"Playfair Display", "Noto Serif KR", serif';
 // bg 바탕, big 큰 글자, ink 바탕 위 글자, soft 옅은 바탕, deep 짙은 글자색
@@ -1045,17 +1065,17 @@ function archPath(x, X, Y, w, h){ x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X,
 function glow(x, cx, cy, r, a){ const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
 function pill(x, s, X, Y, bg, c, z = 28){ put(x, s, X + z * .75, Y + z * 1.29, { z, w:800, c, bg, shape:'pill' }); }
 
-async function buildDoc(im, pf, it){
+async function buildDoc(im, pf, it, o = {}){ // o.ims 여러 장 모음, o.plain 글자 없이
   const tt = typeTxt(it); await loadFonts([it.name, it.hook, it.event, it.price, it.color, it.size, (it.notes || []).join(''), tt.word, tt.script, tt.kr, S.stName, S.stLoc, S.stContact, '컬러사이즈포인트원0123456789%,'].join(''));
   const W = pf.w, H = pf.h, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.fillStyle = '#F7F4EF'; x.fillRect(0, 0, W, H);
-  const frame = FRAMES.some(f => f[0] === ST.frame) ? ST.frame : 'poster', P = TONES[ST.tone] || TONES[autoTone(im)];
+  const frame = o.ims ? 'multi' : o.plain ? 'clean' : FRAMES.some(f => f[0] === ST.frame) ? ST.frame : 'poster', P = TONES[ST.tone] || TONES[autoTone(im)];
   const story = H > 1700, sq = H < 1200, M = 60;
   const T = story ? 210 : 60, B = H - (story ? 270 : 56); // 스토리는 위아래가 앱 버튼에 가려져서 글자를 안쪽에 둬요
   const off = offRate(it), HOT = '#E4002B', name = (it.name || '').trim(), hook = (it.hook || '').trim(), head = hook || name, event = (it.event || '').trim();
-  const D = { W, H, T, B, M, P, tt, off, HOT, name, hook, head, event, story, sq, it };
+  const D = { W, H, T, B, M, P, tt, off, HOT, name, hook, head, event, story, sq, it, ims:o.ims };
   const doc = { w:W, h:H, pid:pf.id, bg:null, deco:true, layers:[] }; REC = { doc, c, it }; addPlate(); // 여기부터 flushPlate까지는 기다림 없이 한 번에
-  try{ ({ poster:dPoster, price:dPrice, look:dLook, block:dBlock, detail:dDetail, clean:dClean })[frame](x, im, D); flushPlate(); }finally{ REC = null; }
+  try{ ({ poster:dPoster, price:dPrice, look:dLook, block:dBlock, detail:dDetail, clean:dClean, multi:dMulti })[frame](x, im, D); flushPlate(); }finally{ REC = null; }
   return doc;
 }
 // 0) 사진만
@@ -1069,6 +1089,25 @@ function dClean(x, im, { W, H }){
     subject(x, im, 0, 0, W, H, { soft:!near });
   }
   mark(x, W - 56, H - 44, im.isCut ? '#9a9187' : '#ffffff', 'right', 26);
+}
+// 여러 장 모음: 사진 수에 맞춰 칸을 나눠요
+function multiCells(n, X, Y, W, H, g, story){
+  const row = (k, y, h) => Array.from({ length:k }, (_, i) => { const w = (W - g * (k - 1)) / k; return [X + i * (w + g), y, w, h]; }), h2 = (H - g) / 2, h3 = (H - g * 2) / 3;
+  if(n === 2) return story ? [...row(1, Y, h2), ...row(1, Y + h2 + g, h2)] : row(2, Y, H);
+  if(n === 3){ if(story) return [...row(1, Y, H * .56 - g / 2), ...row(2, Y + H * .56 + g / 2, H * .44 - g / 2)]; const a = (W - g) * .58, b = W - g - a; return [[X, Y, a, H], [X + a + g, Y, b, h2], [X + a + g, Y + h2 + g, b, h2]]; }
+  if(n === 4) return [...row(2, Y, h2), ...row(2, Y + h2 + g, h2)];
+  if(n === 5) return [...row(2, Y, H * .54 - g / 2), ...row(3, Y + H * .54 + g / 2, H * .46 - g / 2)];
+  return story ? [0, 1, 2].flatMap(i => row(2, Y + i * (h3 + g), h3)) : [...row(3, Y, h2), ...row(3, Y + h2 + g, h2)];
+}
+function dMulti(x, im, { W, H, T, B, M, P, tt, off, head:title, event, it, ims, story }){
+  const head = title || (it.type === 'custom' ? tt.kr : '');
+  x.fillStyle = P.bg; x.fillRect(0, 0, W, H); glow(x, W / 2, H * .4, W * .8, .12);
+  mark(x, M, T + 24, P.ink); put(x, event || (head === tt.kr ? '' : tt.kr), W - M, T + 24, { z:32, w:700, c:P.ink, a:'right', max:W * .6 });
+  const lh = it.price && head ? 176 + (off ? 50 : 0) : it.price ? 100 + (off ? 50 : 0) : head ? 100 : 20, y0 = T + 62, cells = multiCells(ims.length, M, y0, W - M * 2, B - lh - y0, 16, story);
+  cells.forEach(([X, Y, w, h], i) => { x.fillStyle = i % 2 ? '#FFFFFF' : P.soft; roundRect(x, X, Y, w, h, 22); x.fill(); });
+  cells.forEach(([X, Y, w, h], i) => { const m = ims[i], p = m.isCut ? 22 : 0; subject(x, m, X + p, Y + p, w - p * 2, h - p * 2, { r:22, i }); });
+  if(head) put(x, head, M, it.price ? B - 98 - (off ? 50 : 0) : B - 8, { z:it.price ? 52 : 62, w:800, c:P.ink, max:W - M * 2 });
+  priceTag(x, it, M, B, { z:72, c:P.ink, sub:P.ink, hot:P.big, max:W - M * 2 });
 }
 // 1) 컬러 포스터: 옷이 큰 글자 앞으로 나와요
 function dPoster(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, sq }){
@@ -1198,11 +1237,13 @@ $('#demoBtn').onclick = () => {
   if(!PHOTOS.length){ toast('꾸밀 사진을 먼저 올려 주세요'); drop.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
   run(PHOTOS.map((p, i) => ({ scene:'own', engine:'own', idx:i })), true);
 };
+let lastBatch = 0;
+const composeOpt = r => ({ ims:r.srcs, plain:!!ST.first && !r.srcs && r.idx > 0 });
 async function run(jobs, demo){
   busy = true; $('#goBtn').disabled = true; $('#demoBtn').disabled = true;
   if(!RESULTS.length) $('#results').innerHTML = '';
-  const it = info();
-  const items = jobs.map(j => ({ id:Math.random().toString(36).slice(2), scene:j.scene, engine:j.engine, idx:j.idx, photo:j.engine === 'own' ? PHOTOS[j.idx] : null, status:'wait', outputs:[], it }));
+  const it = info(), batch = Date.now();
+  const items = jobs.map(j => ({ batch, id:Math.random().toString(36).slice(2), scene:j.scene, engine:j.engine, idx:j.idx, photo:j.engine === 'own' ? PHOTOS[j.idx] : null, status:'wait', outputs:[], it }));
   RESULTS = items.concat(RESULTS);
   items.slice().reverse().forEach(r => $('#results').prepend(resCard(r)));
   $('#resultCard').scrollIntoView({ behavior:'smooth', block:'start' });
@@ -1210,6 +1251,14 @@ async function run(jobs, demo){
     $('#goBtn').innerHTML = `<span class="spin"></span>&nbsp; ${i + 1}/${items.length}장 만드는 중…`;
     await runOne(items[i], demo);
   }
+  const done = items.filter(r => r.status === 'done');
+  if(ST.multi !== false && done.length > 1){ // 여러 장을 모은 사진
+    const srcs = done.slice(0, MULTI_MAX).map(r => r.src), m = { batch, id:Math.random().toString(36).slice(2), title:'한 장에 모음', scene:'own', engine:'own', idx:0, status:'run', outputs:[], it, src:srcs[0], srcs };
+    RESULTS.unshift(m); $('#results').prepend(resCard(m));
+    try{ await renderOutputs(m); m.status = 'done'; }catch(e){ console.error(e); m.status = 'err'; m.err = e; }
+    updateCard(m);
+  }
+  lastBatch = batch; renderSet();
   busy = false; $('#goBtn').disabled = false; $('#demoBtn').disabled = false; renderEst();
   toast(demo ? '다 꾸몄어요. 저장하거나 공유해서 올리세요' : '다 만들었어요');
 }
@@ -1239,7 +1288,7 @@ async function runOne(r, demo){
 async function renderOutputs(r){ // 직접 꾸민 것(r.edits)은 디자인을 바꿔도 그대로 둬요
   const outs = [], ed = r.edits || {}, keys = r.solo ? [] : ST.platforms.slice(); Object.keys(ed).forEach(k => { if(!PLATFORMS.some(p => p.id === k)) keys.push(k); });
   for(const key of keys){
-    const e = ed[key], c = e ? await docCanvas(e.doc, e.im) : await compose(r.src, PLATFORMS.find(p => p.id === key), r.it), blob = await canvasBlob(c, 'image/jpeg', .93);
+    const e = ed[key], c = e ? await docCanvas(e.doc, e.im) : await compose(r.src, PLATFORMS.find(p => p.id === key), r.it, composeOpt(r)), blob = await canvasBlob(c, 'image/jpeg', .93);
     outs.push({ pid:key, w:c.width, h:c.height, edited:!!e, blob, url:URL.createObjectURL(blob) });
   }
   r.outputs.forEach(o => URL.revokeObjectURL(o.url)); r.outputs = outs;
@@ -1247,6 +1296,30 @@ async function renderOutputs(r){ // 직접 꾸민 것(r.edits)은 디자인을 �
 const outName = o => (PLATFORMS.find(p => p.id === o.pid) || { t:'직접 꾸민 사진' }).t;
 async function rerenderOutputs(){
   for(const r of RESULTS){ if(r.status === 'done'){ await renderOutputs(r); updateCard(r); } }
+  renderSet();
+}
+// 한꺼번에 올리기: 방금 만든 사진들을 크기별로 묶어요
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+function renderSet(){
+  const box = $('#setBar'), rs = RESULTS.filter(r => r.batch === lastBatch && r.status === 'done'); box.innerHTML = '';
+  const list = PLATFORMS.map(p => [p, rs.map(r => [r.outputs.find(o => o.pid === p.id), r]).filter(a => a[0])]).filter(a => a[1].length > 1);
+  box.hidden = !list.length; if(box.hidden) return;
+  box.appendChild(el('div', {}, `<b>한꺼번에 ${TOUCH ? '올리기' : '저장하기'}</b><span>${TOUCH ? '누르면 공유 창이 열려요. 앱을 고르거나 ‘이미지 저장’을 누르세요.' : '크기별로 모두 내려받아요.'} 필요 없는 사진은 ‘빼기’로 빼세요.</span>`));
+  const row = el('div', { class:'row' }); box.appendChild(row);
+  list.forEach(([p, a]) => { const b = el('button', { class:'btn main sm' }, `${p.t} ${a.length}장`); b.onclick = () => sendAll(p.id); row.appendChild(b); });
+}
+async function sendAll(pid){
+  const a = RESULTS.filter(r => r.batch === lastBatch && r.status === 'done').map(r => [r.outputs.find(o => o.pid === pid), r]).filter(v => v[0]);
+  const files = a.map(([o, r], i) => new File([o.blob], String(i + 1).padStart(2, '0') + '_' + fileName(o, r), { type:'image/jpeg' }));
+  if(TOUCH && navigator.canShare && navigator.canShare({ files })){ try{ await navigator.share({ files }); return; }catch(e){ if(e.name === 'AbortError') return; console.error(e); } }
+  for(const f of files){ const u = URL.createObjectURL(f), l = el('a', { href:u, download:f.name }); document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); await sleep(350); }
+  toast(`${files.length}장을 내려받았어요`);
+}
+function dropResult(r){
+  if(busy){ toast('사진을 다 만든 뒤에 뺄 수 있어요'); return; }
+  if(r.edits && Object.keys(r.edits).length && !confirm('직접 꾸민 사진이에요. 목록에서 뺄까요?')) return;
+  r.outputs.forEach(o => URL.revokeObjectURL(o.url)); RESULTS = RESULTS.filter(q => q !== r); document.getElementById('r_' + r.id)?.remove(); renderSet();
+  if(!RESULTS.length) $('#results').innerHTML = '<div class="empty">아직 만든 사진이 없어요. 아래 버튼을 눌러 시작해 보세요.</div>';
 }
 const ENG_NAME = { gemini:'나노바나나', openai:'GPT 이미지', demo:'샘플 · AI 미사용', own:'무료 · AI 없이 꾸미기' };
 const sceneName = r => r.title ? r.title : r.scene === 'own' ? `내 사진 ${r.idx + 1}` : SCENES.find(s => s.id === r.scene).t;
@@ -1269,6 +1342,7 @@ function fillCard(d, r){
     const other = r.engine === 'gemini' ? 'openai' : 'gemini';
     if(KEYS[other]){ const b = el('button', { class:'btn ghost sm' }, `${ENG_NAME[other]}로 만들기`); b.onclick = () => retry(r, other); h.appendChild(b); }
   }
+  const rm = el('button', { class:'linkbtn' }, '빼기'); rm.onclick = () => dropResult(r); h.appendChild(rm);
   if(r.status !== 'done') return;
   if(r.note) d.insertAdjacentHTML('beforeend', `<div class="prog" style="margin:4px 0 8px;color:var(--accent-d)">${esc(r.note)}</div>`);
   if(r.engine === 'gemini' || r.engine === 'openai'){ const cmp = el('button', { class:'btn ghost sm' }, '원본과 비교'); cmp.onclick = () => showCompare(r); h.appendChild(cmp); }
@@ -1322,8 +1396,8 @@ const hex = c => { const x = document.createElement('canvas').getContext('2d'); 
 async function editOutput(r, o){
   if(busy){ toast('사진을 다 만든 뒤에 꾸밀 수 있어요'); return; }
   const e = r.edits && r.edits[o.pid], im = e ? e.im : r.src;
-  const doc = e ? e.doc : await buildDoc(im, PLATFORMS.find(p => p.id === o.pid), r.it);
-  await openEditor({ doc, im, it:r.it, name:r.title || r.it.name || '', done:async (d, i) => { (r.edits = r.edits || {})[o.pid] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); } });
+  const doc = e ? e.doc : await buildDoc(im, PLATFORMS.find(p => p.id === o.pid), r.it, composeOpt(r));
+  await openEditor({ doc, im, it:r.it, srcs:r.srcs, name:(r.solo && r.title) || r.it.name || '', done:async (d, i) => { (r.edits = r.edits || {})[o.pid] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); renderSet(); } });
 }
 async function openEditor(o){
   const doc = snap(o.doc); doc.layers.forEach(l => { if(l.type === 'subj' && !l.bw){ l.bw = l.w; l.bh = l.h; } });
@@ -1350,7 +1424,7 @@ function edPaint(){
   const b = edBox(L); x.save(); x.scale(edK, edK); x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeRect(b.x, b.y, b.w, b.h); x.strokeStyle = '#2F7BFF'; x.setLineDash([16, 10]); x.strokeRect(b.x, b.y, b.w, b.h); x.restore();
 }
 function edBox(L){
-  if(L.type === 'subj') return subjRect(L, ED.im);
+  if(L.type === 'subj') return subjRect(L, L.im || ED.im);
   if(L.type === 'crop') return { x:L.X, y:L.Y, w:L.w, h:L.h };
   const x = $('#edCv').getContext('2d'); x.save(); const m = layText(x, L); x.restore(); const p = L.bg ? m.z * .75 : 12, w = Math.max(m.w, L.text.trim() ? 0 : 200);
   const x0 = L.a === 'center' ? L.x - w / 2 : L.a === 'right' ? L.x - w : L.x; return { x:x0 - p, y:m.y0 - 12, w:w + p * 2, h:m.h + 20 };
@@ -1394,7 +1468,7 @@ edStage.addEventListener('pointermove', e => {
 ['pointerup', 'pointercancel'].forEach(t => edStage.addEventListener(t, e => { if(!edPts.delete(e.pointerId)) return; const on = edDrag && edDrag.on; edDrag = null; if(ED && on) edPanel(); }));
 /* 아래쪽 편집 칸 */
 const ROLE_T = { price:'가격', was:'정가', off:'할인율', word:'큰 글자', script:'영문 글자', tag:'혜택', head:'제목', name:'상품 이름', hook:'큰 제목', store:'매장', shop:'매장', contact:'문의' };
-const layName = L => L.type === 'subj' ? '옷 사진' : L.type === 'crop' ? '확대 사진' : L.text.trim().replace(/\s+/g, ' ').slice(0, 14) || ROLE_T[L.k] || '새 문구';
+const layName = L => L.type === 'subj' ? '옷 사진' + (L.im ? ' ' + (L.i + 1) : '') : L.type === 'crop' ? '확대 사진' : L.text.trim().replace(/\s+/g, ' ').slice(0, 14) || ROLE_T[L.k] || '새 문구';
 function edRange(label, min, max, val, fn){
   const r = el('label', { class:'ed-r' }, `<span>${label}</span>`), i = el('input', { type:'range', min, max, step:1, 'aria-label':label }); i.value = val;
   i.oninput = () => { edMark(label + ED.sel); fn(+i.value); edDraw(); }; r.appendChild(i); return r;
@@ -1481,6 +1555,7 @@ const unpackImg = async p => { const u = URL.createObjectURL(new Blob([p.b], { t
 async function saveDesign(name, id){
   const { doc, im, it } = ED, d = snap(doc); d.layers = d.layers.filter(l => !(l.mine && !l.text.trim()));
   for(const l of d.layers) if(l.type === 'plate') l.img = await packImg(l.img, true);
+  for(const l of d.layers) if(l.im) l.im = { ...await packImg(l.im, l.im.isCut), cut:!!l.im.isCut };
   if(d.bg && d.bg.img) d.bg.img = await packImg(d.bg.img);
   const full = await docCanvas(doc, im), s = 360 / full.height, t = document.createElement('canvas'); t.width = Math.round(full.width * s); t.height = 360; t.getContext('2d').drawImage(full, 0, 0, t.width, t.height);
   const rec = { id:id || 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, at:Date.now(), doc:d, im:await packImg(im, im.isCut), isCut:!!im.isCut, it, thumb:await packImg(t) };
@@ -1488,10 +1563,11 @@ async function saveDesign(name, id){
 }
 async function openDesign(rec){
   const doc = snap(rec.doc); for(const l of doc.layers) if(l.type === 'plate') l.img = await unpackImg(l.img);
+  for(const l of doc.layers) if(l.im){ const c = l.im.cut; l.im = await unpackImg(l.im); l.im.isCut = c; }
   if(doc.bg && doc.bg.img) doc.bg.img = await unpackImg(doc.bg.img); return doc;
 }
-function refill(doc, im, it){ // 저장한 디자인을 다른 상품에: 직접 고친 문구는 두고, 상품 정보 글자만 바꿔요
-  doc.layers.forEach(l => { if(l.type === 'subj') l.cut = !!im.isCut; if(l.type === 'text' && l.k){ const had = l.text.trim(); l.text = roleText(l.k, it); if(!l.text) l.hide = true; else if(!had) l.hide = false; } }); return doc;
+function refill(doc, im, it, srcs = [im]){ // 저장한 디자인을 다른 상품에: 직접 고친 문구는 두고, 상품 정보 글자만 바꿔요
+  doc.layers.forEach(l => { if(l.type === 'subj'){ if(l.im) l.im = srcs[l.i % srcs.length]; l.cut = !!(l.im || im).isCut; } if(l.type === 'text' && l.k){ const had = l.text.trim(); l.text = roleText(l.k, it); if(!l.text) l.hide = true; else if(!had) l.hide = false; } }); return doc;
 }
 let libTarget = null; // 불러온 디자인을 얹을 결과
 const libMsg = t => { $('#libMsg').textContent = t || ''; };
@@ -1521,11 +1597,11 @@ async function useDesign(rec, own){
       r.edits[key] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); $('#resultCard').scrollIntoView({ block:'start' });
     };
   } else if(ED){
-    im = ED.im; it = ED.it; const base = ED.done, same = ED.doc.w === doc.w && ED.doc.h === doc.h; if(!same) doc = fitDoc(doc, ED.doc.w, ED.doc.h); done = base; refill(doc, im, it);
+    im = ED.im; it = ED.it; const base = ED.done, same = ED.doc.w === doc.w && ED.doc.h === doc.h; if(!same) doc = fitDoc(doc, ED.doc.w, ED.doc.h); done = base; refill(doc, im, it, ED.srcs);
   } else {
-    const r = libTarget; im = r.src; it = r.it; refill(doc, im, it); done = async (d, i) => { (r.edits = r.edits || {})[key] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); $('#resultCard').scrollIntoView({ block:'start' }); };
+    const r = libTarget; im = r.src; it = r.it; refill(doc, im, it, r.srcs); done = async (d, i) => { (r.edits = r.edits || {})[key] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); $('#resultCard').scrollIntoView({ block:'start' }); };
   }
-  $('#libDlg').close(); await openEditor({ doc, im, it, name:own ? rec.name : it.name || '', done }); ED.dirty = !own; // 열자마자 닫으면 안 들어가니 한 번 물어봐요
+  $('#libDlg').close(); await openEditor({ doc, im, it, srcs:own ? undefined : ED ? ED.srcs : libTarget.srcs, name:own ? rec.name : it.name || '', done }); ED.dirty = !own; // 열자마자 닫으면 안 들어가니 한 번 물어봐요
 }
 function fitDoc(d, W, H){ // 크기가 다른 사진에 쓸 때: 바탕은 늘리고 글자와 옷은 비율대로
   const s = Math.min(W / d.w, H / d.h), ox = (W - d.w * s) / 2, sy = H / d.h;
@@ -1573,7 +1649,7 @@ function makeCopy(tab){
       `${S.stLoc || '구미'} 옷가게 ${st} ${tt.kr}, ${name} 착용 후기`,
       `${name} 코디 추천 | ${S.stLoc || '구미'} 셀렉트숍 ${st}`
     ];
-    return `[제목 후보]\n1. ${titles[0]}\n2. ${titles[1]}\n3. ${titles[2]}\n\n[본문]\n안녕하세요, ${where}${josa(where,'입니다','입니다')}.\n${pick(open)}\n\n(사진 1: 대표 사진)\n\n${color ? `${color}라 어디에나 편하게 어울려요.\n` : ''}${notes.map(n => `✔ ${n}`).join('\n')}\n\n(사진 2: 착용샷 또는 감성 사진)\n\n${[sizeL, price].filter(Boolean).join('\n')}${(sizeL || price) ? '\n\n' : ''}직접 만져 보시면 원단 느낌이 더 잘 느껴지실 거예요.\n가까이 계시면 편하게 들러 입어 보세요.\n\n(사진 3: 디테일 사진)\n\n📍 ${where}${contact ? '\n' + contact : ''}\n\n${tags}`;
+    return `[제목 후보]\n1. ${titles[0]}\n2. ${titles[1]}\n3. ${titles[2]}\n\n[본문]\n안녕하세요, ${where}${josa(where,'입니다','입니다')}.\n${pick(open)}\n\n(사진 1: 대표 사진)\n\n${color ? `${color}라 어디에나 편하게 어울려요.\n` : ''}${notes.map(n => `✔ ${n}`).join('\n')}\n\n(사진 2: 착용샷 또는 감성 사진)\n\n${[sizeL, price].filter(Boolean).join('\n')}${(sizeL || price) ? '\n\n' : ''}직접 만져 보시면 원단 느낌이 더 잘 느껴지실 거예요.\n가까이 계시면 편하게 들러 입어 보세요.\n\n(사진 3: 디테일 사진)\n\n${PHOTOS.length > 3 ? `(사진 4~${PHOTOS.length}: 나머지 사진)\n\n` : ''}📍 ${where}${contact ? '\n' + contact : ''}\n\n${tags}`;
   }
   if(tab === 'band'){
     return `${pick(['💛','🤍','✨'])} ${tt.kr} | ${name}\n\n${pick(open)}\n\n${notes.map(n => `• ${n}`).join('\n')}\n${[color && `• 컬러: ${it.color}`, it.size && `• ${sizeL}`, it.price && `• ${price}`].filter(Boolean).join('\n')}\n\n궁금하신 점은 댓글 남겨 주시면 바로 답해 드릴게요.\n📍 ${where}${contact ? '\n' + contact : ''}`;
