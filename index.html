@@ -214,6 +214,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
         <li><a href="https://gemini.google.com/" target="_blank" rel="noopener">제미나이 앱</a>에 옷 사진과 요청문을 넣고, 나온 사진을 저장해요.</li>
         <li>저장한 사진을 1번에 올리고 아래 <b>무료로 꾸미기</b>를 눌러요. AI 없이 크기와 글자만 입혀요.</li>
       </ol>
+      <label class="row" style="gap:8px;font-size:13.5px;color:var(--ink2);margin:0 0 10px;cursor:pointer"><input type="checkbox" id="fixedModel" style="width:18px;height:18px"> 전속 모델 사진을 첫 번째로 함께 올릴게요 (매번 같은 모델로)</label>
       <div class="row" id="promptChips"></div>
     </div>
   </section>
@@ -321,7 +322,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -475,8 +476,12 @@ function renderPromptChips(){
 }
 async function copyGeminiPrompt(id){
   const sc = SCENES.find(s => s.id === id);
-  const p = `첨부한 옷 사진으로 '${sc.t}' 홍보 사진을 만들어 줘. 세로 4:5 비율로, 사진 안에 글자·로고·워터마크는 넣지 마. 옷의 색과 디자인은 사진과 똑같이 유지해 줘.\n\n${buildPrompt(id, info())}`;
-  try{ await navigator.clipboard.writeText(p); toast(`${sc.t} 요청문을 복사했어요. 제미나이 앱에 옷 사진과 함께 붙여 넣으세요`, 3200); }
+  const fixed = $('#fixedModel') && $('#fixedModel').checked;
+  const head = fixed
+    ? `첫 번째 사진은 우리 가게 전속 모델이야. 모델의 얼굴·체형·분위기를 그대로 유지하고, 두 번째 사진부터의 옷을 입혀서 '${sc.t}' 홍보 사진을 만들어 줘.`
+    : `첨부한 옷 사진으로 '${sc.t}' 홍보 사진을 만들어 줘.`;
+  const p = `${head} 세로 4:5 비율로, 사진 안에 글자·로고·워터마크는 넣지 마. 옷의 색과 디자인은 사진과 똑같이 유지해 줘. 옷과 인물은 가운데에 두고 위아래와 양옆에 깔끔한 배경 여백을 넉넉하게 남겨 줘(나중에 글자를 넣을 자리).\n\n${buildPrompt(id, info())}`;
+  try{ await navigator.clipboard.writeText(p); toast(fixed ? `${sc.t} 요청문을 복사했어요. 전속 모델 사진을 먼저, 옷 사진을 다음에 올리세요` : `${sc.t} 요청문을 복사했어요. 제미나이 앱에 옷 사진과 함께 붙여 넣으세요`, 3600); }
   catch(e){ $('#copyText').value = p; $('#copyText').scrollIntoView({ behavior:'smooth', block:'center' }); toast('아래 칸의 요청문을 복사해 쓰세요', 3200); }
 }
 optCards($('#scenes'), SCENES, 'scenes');
