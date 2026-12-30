@@ -1,5 +1,5 @@
 // 앱 화면만 저장해 두고, AI 요청과 사진은 절대 저장하지 않아요.
-const CACHE = 'pss-1.3.0';
+const CACHE = 'pss-1.5.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

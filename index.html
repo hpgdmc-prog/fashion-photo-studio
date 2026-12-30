@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+KR:wght@500;700&family=Playfair+Display:ital,wght@1,500&display=swap">
 <style>
 :root{
   --ink:#1F1E1C; --ink2:#5b5853; --ink3:#8f8a83;
@@ -167,7 +167,10 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
     <p class="hint">사진 속 글자와 홍보 문구에 들어가요. 적지 않은 가격이나 숫자는 앱이 지어내지 않아요.</p>
     <div class="grid2">
       <label class="f">상품 이름<input id="iName" placeholder="예) 울 혼방 핸드메이드 롱코트"></label>
-      <label class="f">가격 (선택)<input id="iPrice" placeholder="예) 189,000원"></label>
+      <label class="f">판매 가격 (선택)<input id="iPrice" placeholder="예) 189,000원"></label>
+      <label class="f">할인 전 정가 (선택)<input id="iWas" placeholder="적으면 할인율이 자동으로 나와요"></label>
+      <label class="f">큰 제목 (선택)<input id="iHook" placeholder="예) 겨울 내내 손이 가는 코트"></label>
+      <label class="f">혜택·기간 (선택)<input id="iEvent" placeholder="예) 1월 5일까지 · 2벌 구매 시 1만원 할인"></label>
       <label class="f">색상<input id="iColor" placeholder="예) 오트밀 베이지"></label>
       <label class="f">사이즈·소재 (선택)<input id="iSize" placeholder="예) FREE(55~77) · 울 60%"></label>
       <label class="f">홍보 목적
@@ -214,6 +217,9 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
         <li><a href="https://gemini.google.com/" target="_blank" rel="noopener">제미나이 앱</a>에 옷 사진과 요청문을 넣고, 나온 사진을 저장해요.</li>
         <li>저장한 사진을 1번에 올리고 아래 <b>무료로 꾸미기</b>를 눌러요. AI 없이 크기와 글자만 입혀요.</li>
       </ol>
+      <p style="font-size:13.5px;color:var(--ink2);margin:0 0 8px;line-height:1.6">매장에서 찍은 사진도 바로 <b>무료로 꾸미기</b>를 누르면 돼요. 옷만 오려서 밝은 스튜디오 배경에 올려 드려요.</p>
+      <label class="row" style="gap:8px;font-size:13.5px;color:var(--ink2);margin:0 0 6px;cursor:pointer"><input type="checkbox" id="cutBg" style="width:18px;height:18px"> 무료로 꾸미기에서 배경을 지우고 옷만 스튜디오 배경에 올리기</label>
+      <p style="font-size:12.5px;color:var(--ink3, #8a847c);margin:0 0 10px 26px;line-height:1.55">사진은 이 기기 안에서만 처리돼요. 처음 한 번 배경 지우는 도구(약 100MB)를 내려받으니 와이파이에서 쓰세요. 제미나이에서 만든 배경을 그대로 쓰려면 끄세요.</p>
       <label class="row" style="gap:8px;font-size:13.5px;color:var(--ink2);margin:0 0 10px;cursor:pointer"><input type="checkbox" id="fixedModel" style="width:18px;height:18px"> 전속 모델 사진을 첫 번째로 함께 올릴게요 (매번 같은 모델로)</label>
       <div class="row" id="promptChips"></div>
     </div>
@@ -225,6 +231,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
     <p class="hint">고른 곳마다 크기에 맞는 사진이 나와요. 한글 글자는 AI가 아니라 앱이 직접 넣어서 글자가 틀리지 않아요.</p>
     <div class="opts" id="platforms"></div>
     <div style="margin-top:14px" class="row"><span class="lab">디자인</span><span id="frameChips" class="row"></span></div>
+    <div style="margin-top:10px" class="row"><span class="lab">바탕색</span><span id="toneChips" class="row"></span></div>
   </section>
 
   <!-- 5. 엔진 -->
@@ -261,7 +268,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 </main>
 
 <div class="bar"><div class="wrap">
-  <button class="btn ghost" id="demoBtn" title="AI 없이 올린 사진에 크기와 글자만 입혀요">무료로 꾸미기</button>
+  <button class="btn ghost" id="demoBtn" title="AI 없이 옷만 오려 스튜디오 배경에 올리고 크기와 글자를 입혀요">무료로 꾸미기</button>
   <button class="btn main" id="goBtn">홍보사진 만들기</button>
 </div></div>
 
@@ -322,7 +329,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.5.0';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -358,25 +365,27 @@ const PLATFORMS = [
   { id:'insta', t:'인스타 피드',   d:'세로 1080×1350', w:1080, h:1350 },
   { id:'story', t:'스토리·카톡',   d:'세로 1080×1920 · 스토리·카톡 프로필', w:1080, h:1920 }
 ];
-const FRAMES = [ ['clean','사진만'], ['minimal','미니멀'], ['magazine','매거진'], ['sticker','스티커'] ];
+const FRAMES = [ ['poster','컬러 포스터'], ['price','가격 강조'], ['look','룩북'], ['block','컬러블록'], ['detail','디테일 컷'], ['clean','사진만'] ];
+const TONE_CHIPS = [ ['auto','옷에 맞춰 자동'], ['burgundy','버건디'], ['forest','딥그린'], ['cobalt','코발트'], ['rose','로즈핑크'], ['butter','버터'], ['cream','크림'], ['black','블랙'] ];
 const AGES = [ ['20','20대'], ['30','30대'], ['40','40대'], ['50','50대'] ];
 const SHOTS = [ ['full','전신'], ['half','상반신'] ];
 const MBG = [ ['studio','밝은 스튜디오'], ['street','도시 거리'], ['shop','옷가게 안'] ];
 const PLACES = [ ['cafe','햇살 드는 카페'], ['street','유럽풍 거리'], ['shop','따뜻한 매장'], ['home','밝은 거실'], ['nature','공원·자연'] ];
 const ENGINES = [ ['auto','자동 (장면별 추천)'], ['gemini','나노바나나만'], ['openai','GPT 이미지만'], ['both','둘 다 만들어 비교'] ];
 const TYPE_TXT = {
-  new:{ eye:'NEW IN', stk:'NEW\nIN', kr:'신상 입고' },
-  style:{ eye:'STYLING', stk:'코디\nPICK', kr:'코디 제안' },
-  sale:{ eye:'SALE', stk:'SALE', kr:'세일·이벤트' },
-  news:{ eye:'NEWS', stk:'NEWS', kr:'매장 소식' }
+  new:{ word:'NEW', script:'New arrival', eye:'NEW IN', stk:'NEW\nIN', kr:'신상 입고' },
+  style:{ word:'STYLE', script:'Style pick', eye:'STYLING', stk:'코디\nPICK', kr:'코디 제안' },
+  sale:{ word:'SALE', script:'Special price', eye:'SALE', stk:'SALE', kr:'세일·이벤트' },
+  news:{ word:'NEWS', script:'From the shop', eye:'NEWS', stk:'NEWS', kr:'매장 소식' }
 };
 const KIND_EN = { top:'top', outer:'outerwear', dress:'dress', bottom:'bottoms', set:'two-piece set', acc:'accessory' };
 
 /* ---------------- 상태 ---------------- */
 const ST = Object.assign({
-  scenes:['studio','model'], platforms:['blog','band'], frame:'minimal', engine:'auto',
-  age:'40', shot:'full', mbg:'studio', place:'cafe'
+  scenes:['studio','model'], platforms:['blog','band'], frame:'poster', tone:'auto', engine:'auto',
+  age:'40', shot:'full', mbg:'studio', place:'cafe', cut:true
 }, LS.get('state', {}));
+if(!FRAMES.some(f => f[0] === ST.frame)) ST.frame = 'poster'; // 예전 디자인 이름이 저장돼 있으면 새 디자인으로
 let PHOTOS = []; // {url, b64, blob, w, h}
 let RESULTS = []; // {id, scene, engine, status, src(img), outputs:[{pid, url, blob}], err}
 const saveState = () => LS.set('state', ST);
@@ -392,12 +401,12 @@ function canvasBlob(c, type = 'image/jpeg', q = .92){ return new Promise(r => c.
 function blobToB64(blob){ return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); }
 function info(){
   return {
-    name: $('#iName').value.trim(), price: $('#iPrice').value.trim(), color: $('#iColor').value.trim(),
+    name: $('#iName').value.trim(), price: $('#iPrice').value.trim(), was: $('#iWas').value.trim(), hook: $('#iHook').value.trim(), event: $('#iEvent').value.trim(), color: $('#iColor').value.trim(),
     size: $('#iSize').value.trim(), type: $('#iType').value, kind: $('#iKind').value,
     notes: $('#iNotes').value.split('\n').map(s => s.trim()).filter(Boolean)
   };
 }
-['iName','iPrice','iColor','iSize','iType','iKind','iNotes'].forEach(id => {
+['iName','iPrice','iWas','iHook','iEvent','iColor','iSize','iType','iKind','iNotes'].forEach(id => {
   const v = LS.get('f_' + id, null); if(v !== null) $('#' + id).value = v;
   $('#' + id).addEventListener('input', () => { LS.set('f_' + id, $('#' + id).value); renderCopy(); });
 });
@@ -440,7 +449,7 @@ function chips(box, arr, key){
   box.innerHTML = '';
   arr.forEach(([v, t]) => {
     const c = el('button', { class:'chip' + (ST[key] === v ? ' on' : '') }, t);
-    c.onclick = () => { ST[key] = v; saveState(); chips(box, arr, key); renderEst(); if(key === 'frame') rerenderOutputs(); };
+    c.onclick = () => { ST[key] = v; saveState(); chips(box, arr, key); renderEst(); if(key === 'frame' || key === 'tone') rerenderOutputs(); };
     box.appendChild(c);
   });
 }
@@ -487,7 +496,9 @@ async function copyGeminiPrompt(id){
 optCards($('#scenes'), SCENES, 'scenes');
 optCards($('#platforms'), PLATFORMS, 'platforms');
 chips($('#ageChips'), AGES, 'age'); chips($('#shotChips'), SHOTS, 'shot'); chips($('#mbgChips'), MBG, 'mbg');
-chips($('#placeChips'), PLACES, 'place'); chips($('#frameChips'), FRAMES, 'frame'); chips($('#engineChips'), ENGINES, 'engine');
+$('#cutBg').checked = ST.cut !== false;
+$('#cutBg').onchange = e => { ST.cut = e.target.checked; saveState(); };
+chips($('#placeChips'), PLACES, 'place'); chips($('#frameChips'), FRAMES, 'frame'); chips($('#toneChips'), TONE_CHIPS, 'tone'); chips($('#engineChips'), ENGINES, 'engine');
 syncSubs();
 
 /* ---------------- 엔진 선택과 비용 ---------------- */
@@ -644,19 +655,205 @@ function contain(x, im, dx, dy, dw, dh){
   const s = Math.min(dw / iw, dh / ih), w = iw * s, h = ih * s;
   x.drawImage(im, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
 }
-// 비율이 많이 다르면 흐린 배경을 깔고 사진 전체를 보여줘요
-function photoArea(x, im, dx, dy, dw, dh){
+// 사진 자리 채우기. 오려낸 옷이면 스튜디오 배경에 올리고,
+// 일반 사진은 비율이 비슷하면 꽉 채우고, 많이 다르면 사진 가장자리 색으로 자연스럽게 이어 붙여요(흐린 테두리 없음).
+function photoArea(x, im, dx, dy, dw, dh, opt = {}){
+  if(im.isCut){ studioScene(x, im, dx, dy, dw, dh, opt); return; }
   const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
   const ra = iw / ih, rb = dw / dh;
-  if(Math.abs(ra - rb) / rb < .14){ cover(x, im, dx, dy, dw, dh); return; }
+  if(Math.abs(ra - rb) / rb < .12){ cover(x, im, dx, dy, dw, dh); return; }
+  extendFit(x, im, dx, dy, dw, dh);
+}
+function edgeColor(im, side){
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; const t = c.getContext('2d', { willReadFrequently:true });
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = .04;
+  const r = { left:[0, 0, iw * k, ih], right:[iw * (1 - k), 0, iw * k, ih], top:[0, 0, iw, ih * k], bottom:[0, ih * (1 - k), iw, ih * k] }[side];
+  t.drawImage(im, r[0], r[1], Math.max(1, r[2]), Math.max(1, r[3]), 0, 0, 16, 16);
+  const d = t.getImageData(0, 0, 16, 16).data; let R = 0, G = 0, B = 0;
+  for(let i = 0; i < d.length; i += 4){ R += d[i]; G += d[i + 1]; B += d[i + 2]; }
+  const n = d.length / 4; return `rgb(${Math.round(R / n)},${Math.round(G / n)},${Math.round(B / n)})`;
+}
+function extendFit(x, im, dx, dy, dw, dh){
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  const s = Math.min(dw / iw, dh / ih), w = Math.round(iw * s), h = Math.round(ih * s);
+  const px = dx + (dw - w) / 2, py = dy + (dh - h) / 2, wide = w < dw - 1; // wide: 좌우가 남음
+  const a = edgeColor(im, wide ? 'left' : 'top'), b = edgeColor(im, wide ? 'right' : 'bottom');
+  const g = wide ? x.createLinearGradient(dx, 0, dx + dw, 0) : x.createLinearGradient(0, dy, 0, dy + dh);
+  g.addColorStop(0, a); g.addColorStop(1, b);
+  x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip(); x.fillStyle = g; x.fillRect(dx, dy, dw, dh);
+  // 사진 가장자리를 부드럽게 녹여서 경계선이 안 보이게
+  const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d');
+  tx.drawImage(im, 0, 0, w, h); tx.globalCompositeOperation = 'destination-out';
+  const f = Math.round((wide ? w : h) * .07);
+  const fade = (x0, y0, x1, y1) => { const gg = tx.createLinearGradient(x0, y0, x1, y1); gg.addColorStop(0, 'rgba(0,0,0,1)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); tx.fillStyle = gg; };
+  if(wide){ fade(0, 0, f, 0); tx.fillRect(0, 0, f, h); fade(w, 0, w - f, 0); tx.fillRect(w - f, 0, f, h); }
+  else{ fade(0, 0, 0, f); tx.fillRect(0, 0, w, f); fade(0, h, 0, h - f); tx.fillRect(0, h - f, w, f); }
+  x.drawImage(t, px, py); x.restore();
+}
+
+/* 밝은 스튜디오 배경 + 자연스러운 그림자 위에 오려낸 옷 올리기 */
+function studioScene(x, cut, dx, dy, dw, dh, opt = {}){
+  const top = opt.top ?? .07, bot = opt.bottom ?? .09, side = opt.side ?? .1;
   x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip();
-  const tiny = document.createElement('canvas'); tiny.width = 28; tiny.height = Math.max(1, Math.round(28 * dh / dw));
-  const tx = tiny.getContext('2d'); tx.imageSmoothingQuality = 'high'; cover(tx, im, 0, 0, tiny.width, tiny.height);
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(tiny, dx, dy, dw, dh);
-  x.fillStyle = 'rgba(255,253,250,.42)'; x.fillRect(dx, dy, dw, dh);
-  x.shadowColor = 'rgba(40,30,20,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
-  contain(x, im, dx + dw * .04, dy + dh * .04, dw * .92, dh * .92);
+  // 벽: 위는 살짝 따뜻한 회백색, 옷 뒤는 밝게
+  const g = x.createLinearGradient(0, dy, 0, dy + dh);
+  g.addColorStop(0, '#EEE8E0'); g.addColorStop(.45, '#F8F5F0'); g.addColorStop(.82, '#F6F2EC'); g.addColorStop(1, '#ECE5DB');
+  x.fillStyle = g; x.fillRect(dx, dy, dw, dh);
+  const iw = cut.naturalWidth || cut.width, ih = cut.naturalHeight || cut.height;
+  const aw = dw * (1 - side * 2), ah = dh * (1 - top - bot);
+  const s = Math.min(aw / iw, ah / ih), w = iw * s, h = ih * s;
+  const cx = dx + dw / 2, gx = cx - w / 2;
+  const gy = dy + dh * top + (ah - h) * .55;
+  // 옷 뒤에서 비추는 부드러운 조명
+  const ly = gy + h * .42, R = Math.max(dw, dh) * .62;
+  const lg = x.createRadialGradient(cx, ly, 0, cx, ly, R);
+  lg.addColorStop(0, 'rgba(255,255,255,.95)'); lg.addColorStop(.55, 'rgba(255,255,255,.35)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = lg; x.fillRect(dx, dy, dw, dh);
+  // 가장자리 살짝 어둡게(비네트)
+  const vg = x.createRadialGradient(cx, dy + dh * .48, Math.min(dw, dh) * .45, cx, dy + dh * .48, Math.hypot(dw, dh) * .62);
+  vg.addColorStop(0, 'rgba(120,100,80,0)'); vg.addColorStop(1, 'rgba(120,100,80,.10)');
+  x.fillStyle = vg; x.fillRect(dx, dy, dw, dh);
+  // 바닥 그림자(옷 아래 넓고 흐리게)
+  const bw = (cut.bottomW || .7) * w, fy = gy + h + Math.max(6, dh * .012);
+  x.save(); x.translate(cx, fy); x.scale(1, .12);
+  const fg = x.createRadialGradient(0, 0, 0, 0, 0, bw * .62);
+  fg.addColorStop(0, 'rgba(70,52,36,.22)'); fg.addColorStop(.6, 'rgba(70,52,36,.08)'); fg.addColorStop(1, 'rgba(70,52,36,0)');
+  x.fillStyle = fg; x.beginPath(); x.arc(0, 0, bw * .62, 0, Math.PI * 2); x.fill(); x.restore();
+  // 벽에 지는 그림자: 옷 모양 그대로, 옷은 화면 밖에 그리고 그림자만 제자리에 떨어뜨려요
+  const OFF = 20000;
+  const sh = (col, blur, ox, oy) => { x.shadowColor = col; x.shadowBlur = blur; x.shadowOffsetX = OFF + ox; x.shadowOffsetY = oy; x.drawImage(cut, gx - OFF, gy, w, h); };
+  sh('rgba(72,54,38,.20)', dh * .045, dw * .014, dh * .022); // 넓고 은은한 그림자
+  sh('rgba(72,54,38,.16)', dh * .010, dw * .004, dh * .006); // 옷 가장자리 접지 그림자
+  x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetX = 0; x.shadowOffsetY = 0;
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(cut, gx, gy, w, h);
   x.restore();
+}
+
+/* ---------------- 무료 배경 지우기 (브라우저 안에서, 서버로 안 보냄) ---------------- */
+// @imgly/background-removal (AGPL-3.0). 모델·엔진은 처음 한 번 내려받고 브라우저가 저장해 둬요.
+const BGR_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+let bgrLib = null;
+function loadBgr(){ if(!bgrLib) bgrLib = import(BGR_URL).catch(e => { bgrLib = null; throw e; }); return bgrLib; }
+function cutout(p, onMsg){
+  if(!p.cut) p.cut = (async () => {
+    onMsg && onMsg('배경 지우는 도구를 준비하고 있어요');
+    const lib = await loadBgr();
+    const got = {}; let last = 0, pct = 0;
+    const blob = await lib.removeBackground(p.blob, {
+      model:'isnet_fp16', output:{ format:'image/png' },
+      progress:(key, cur, tot) => {
+        if(!onMsg) return;
+        if(String(key).startsWith('fetch')){
+          got[key] = [cur, tot]; const v = Object.values(got), c = v.reduce((a, b) => a + b[0], 0), t = v.reduce((a, b) => a + b[1], 0);
+          const now = Date.now(); if(now - last < 300) return; last = now;
+          pct = Math.max(pct, t ? Math.round(c / t * 100) : 0);
+          onMsg(`배경 지우는 도구 내려받는 중 ${pct}% (처음 한 번만)`);
+        } else onMsg('옷만 오려내고 있어요');
+      }
+    });
+    onMsg && onMsg('스튜디오 배경에 올리고 있어요');
+    const im = await loadImg(URL.createObjectURL(blob));
+    return cleanCut(im);
+  })().catch(e => { p.cut = null; throw e; });
+  return p.cut;
+}
+// 오려낸 결과 다듬기: 떨어져 나온 작은 조각(옆 옷·행거 일부) 지우기, 위로 삐죽 나온 옷걸이 고리 지우기, 옷 크기에 맞게 자르기
+async function cleanCut(im){
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently:true });
+  x.drawImage(im, 0, 0); const id = x.getImageData(0, 0, W, H), d = id.data;
+  // 작은 격자로 줄여서 덩어리 찾기
+  const st = Math.max(1, Math.ceil(Math.max(W, H) / 420)), gw = Math.ceil(W / st), gh = Math.ceil(H / st);
+  const m = new Uint8Array(gw * gh);
+  for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){ if(d[(y * W + xx) * 4 + 3] > 110) m[((y / st) | 0) * gw + ((xx / st) | 0)] = 1; }
+  // 덩어리 나누기: 가장 큰 덩어리의 15%보다 작은 조각은 버려요
+  const q = new Int32Array(gw * gh), lab = new Int32Array(gw * gh);
+  const filterComp = src => {
+    lab.fill(-1); const sizes = [];
+    for(let i = 0; i < src.length; i++){
+      if(!src[i] || lab[i] >= 0) continue;
+      const L = sizes.length; let qh = 0, qt = 0; q[qt++] = i; lab[i] = L;
+      while(qh < qt){
+        const k = q[qh++], ky = (k / gw) | 0, kx = k - ky * gw;
+        for(let dy = -1; dy <= 1; dy++) for(let dx2 = -1; dx2 <= 1; dx2++){
+          const ny = ky + dy, nx = kx + dx2; if(ny < 0 || nx < 0 || ny >= gh || nx >= gw) continue;
+          const j = ny * gw + nx; if(src[j] && lab[j] < 0){ lab[j] = L; q[qt++] = j; }
+        }
+      }
+      sizes.push(qt);
+    }
+    if(!sizes.length) throw new Error('옷을 찾지 못했어요');
+    const big = Math.max(...sizes), out = new Uint8Array(src.length);
+    for(let i = 0; i < out.length; i++) if(lab[i] >= 0 && sizes[lab[i]] >= big * .15) out[i] = 1;
+    return out;
+  };
+  const rowRuns = (k, y) => { const runs = []; let s = -1; for(let xx = 0; xx <= gw; xx++){ const on = xx < gw && k[y * gw + xx]; if(on && s < 0) s = xx; if(!on && s >= 0){ runs.push([s, xx]); s = -1; } } return runs; };
+  const bounds = k => {
+    let y0 = 0, y1 = gh - 1, x0 = gw, x1 = 0, maxW = 0;
+    while(y0 < gh - 1 && !rowRuns(k, y0).length) y0++;
+    while(y1 > y0 && !rowRuns(k, y1).length) y1--;
+    for(let y = y0; y <= y1; y++){ const r = rowRuns(k, y); if(r.length){ x0 = Math.min(x0, r[0][0]); x1 = Math.max(x1, r[r.length - 1][1]); maxW = Math.max(maxW, r[r.length - 1][1] - r[0][0]); } }
+    return { y0, y1, x0, x1, maxW };
+  };
+  // 사각 창으로 최소/최대 (깎기·불리기)
+  const morph = (src, r, isMin) => {
+    const t = new Uint8Array(src.length), o = new Uint8Array(src.length);
+    for(let y = 0; y < gh; y++) for(let xx = 0; xx < gw; xx++){
+      let v = isMin ? 1 : 0;
+      for(let k = -r; k <= r; k++){ const nx = xx + k; const b = (nx < 0 || nx >= gw) ? 0 : src[y * gw + nx]; if(isMin ? !b : b){ v = isMin ? 0 : 1; break; } }
+      t[y * gw + xx] = v;
+    }
+    for(let y = 0; y < gh; y++) for(let xx = 0; xx < gw; xx++){
+      let v = isMin ? 1 : 0;
+      for(let k = -r; k <= r; k++){ const ny = y + k; const b = (ny < 0 || ny >= gh) ? 0 : t[ny * gw + xx]; if(isMin ? !b : b){ v = isMin ? 0 : 1; break; } }
+      o[y * gw + xx] = v;
+    }
+    return o;
+  };
+  let keep = filterComp(m), B = bounds(keep);
+  // 위쪽(옷 높이의 35%까지)의 가는 부분(옷걸이 고리·철사·문틈 선)을 끊어 내기
+  const r = Math.max(1, Math.round(B.maxW * .009));
+  const opened = morph(morph(keep, r, true), r, false), topLim = B.y0 + (B.y1 - B.y0) * .35;
+  for(let y = B.y0; y < topLim; y++) for(let xx = 0; xx < gw; xx++){ const i = y * gw + xx; if(keep[i] && !opened[i]) keep[i] = 0; }
+  keep = filterComp(keep); B = bounds(keep);
+  // 그래도 남은 고리: 위쪽에서 가운데 하나만 가늘게 이어지는 줄
+  let { y0, y1, x0, x1, maxW } = B, hookEnd = y0;
+  for(let y = y0; y <= y1; y++){
+    const rr = rowRuns(keep, y);
+    if(!rr.length){ hookEnd = y + 1; continue; }
+    const mid = (rr[0][0] + rr[rr.length - 1][1]) / 2, span = rr[rr.length - 1][1] - rr[0][0];
+    if(rr.length === 1 && span < maxW * .07 && Math.abs(mid - (x0 + x1) / 2) < maxW * .2) hookEnd = y + 1; else break;
+  }
+  if(hookEnd > y0 && hookEnd - y0 < (y1 - y0) * .25){ for(let y = y0; y < hookEnd; y++) for(let xx = 0; xx < gw; xx++) keep[y * gw + xx] = 0; y0 = hookEnd; }
+  // 지울 칸은 한 칸 넓혀서(경계 부드러운 부분까지) 남길 칸 판단
+  const keepD = new Uint8Array(gw * gh);
+  for(let y = 0; y < gh; y++) for(let xx = 0; xx < gw; xx++){
+    if(!keep[y * gw + xx]) continue;
+    for(let dy = -1; dy <= 1; dy++) for(let dx2 = -1; dx2 <= 1; dx2++){ const ny = y + dy, nx = xx + dx2; if(ny >= 0 && nx >= 0 && ny < gh && nx < gw) keepD[ny * gw + nx] = 1; }
+  }
+  const cutY = y0 * st; // 고리를 지운 경우 그 위는 모두 투명
+  let bx0 = W, by0 = H, bx1 = 0, by1 = 0;
+  for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
+    const p = (y * W + xx) * 4;
+    if(y < cutY || !keepD[((y / st) | 0) * gw + ((xx / st) | 0)] || d[p + 3] < 28){ d[p + 3] = 0; continue; }
+    if(d[p + 3] < 255) d[p + 3] = Math.min(255, Math.round((d[p + 3] - 28) * 255 / 200)); // 가장자리를 살짝 조여 옛 배경 테두리 줄이기
+    if(d[p + 3] > 60){ if(xx < bx0) bx0 = xx; if(xx > bx1) bx1 = xx; if(y < by0) by0 = y; if(y > by1) by1 = y; }
+  }
+  x.putImageData(id, 0, 0);
+  if(bx1 <= bx0 || by1 <= by0) throw new Error('옷을 찾지 못했어요');
+  const pad = 2, cw = bx1 - bx0 + 1 + pad * 2, ch = by1 - by0 + 1 + pad * 2;
+  const o = document.createElement('canvas'); o.width = cw; o.height = ch;
+  o.getContext('2d').drawImage(c, bx0 - pad, by0 - pad, cw, ch, 0, 0, cw, ch);
+  // 남은 부분이 너무 적거나 듬성듬성하면 옷이 아니라 조각만 남은 것
+  let solid = 0; for(let i = 3; i < d.length; i += 4) if(d[i] > 60) solid++;
+  if(solid < W * H * .04 || solid < (bx1 - bx0 + 1) * (by1 - by0 + 1) * .3){ const e = new Error('옷을 찾지 못했어요'); e.noCloth = true; throw e; }
+  // 밑단 폭(바닥 그림자 크기용)
+  let bl = gw, br = 0; const yb = Math.max(y0, ((by1 / st) | 0) - Math.max(1, ((by1 - by0) / st * .04) | 0));
+  for(let y = yb; y <= ((by1 / st) | 0); y++){ const r = rowRuns(keep, y); if(r.length){ bl = Math.min(bl, r[0][0]); br = Math.max(br, r[r.length - 1][1]); } }
+  const out = await loadImg(o.toDataURL('image/png'));
+  out.isCut = true; out.bottomW = br > bl ? Math.min(1, (br - bl) * st / cw) : .7;
+  return out;
 }
 function fitText(x, text, maxW, size, font, weight = 700, min = 26){
   let s = size; do{ x.font = `${weight} ${s}px ${font}`; if(x.measureText(text).width <= maxW) break; s -= 2; }while(s > min);
@@ -676,89 +873,212 @@ function brandMark(x, W, y, color, align = 'center', size = 22){
   x.fillText('FASHION  SAMSUNGDONG', align === 'center' ? W / 2 : align === 'right' ? W - 56 : 56, y);
   if('letterSpacing' in x) x.letterSpacing = '0px';
 }
-function priceLine(it){ return it.price ? it.price : ''; }
 let fontsReady = null;
 function loadFonts(){
   if(!fontsReady){
-    const want = ['500 30px "Noto Serif KR"','700 60px "Noto Serif KR"','500 28px Pretendard','600 24px Pretendard','700 40px Pretendard','800 46px Pretendard'];
+    const want = ['400 90px Anton','italic 500 40px "Playfair Display"','900 60px Pretendard','500 30px "Noto Serif KR"','700 60px "Noto Serif KR"','500 28px Pretendard','600 24px Pretendard','700 40px Pretendard','800 46px Pretendard'];
     fontsReady = Promise.race([Promise.all(want.map(f => document.fonts.load(f, '패션삼성동 NEW IN').catch(() => null))), sleep(4000)]);
   }
   return fontsReady;
 }
+/* ---- 홍보 디자인: 글자는 크게 하나, 색은 뚜렷하게, 가격은 한눈에 ---- */
+const DISP = '"Anton", Pretendard, sans-serif', DIDOT = '"Playfair Display", "Noto Serif KR", serif';
+// bg 바탕, big 큰 글자, ink 바탕 위 글자, soft 옅은 바탕, deep 짙은 글자색
+const TONES = {
+  burgundy:{ bg:'#6E1529', big:'#F3B9C2', ink:'#FFF6F3', soft:'#F6E4E3', deep:'#5A0F20' },
+  forest:{ bg:'#1E4A39', big:'#E8DE9C', ink:'#FBFAEF', soft:'#E6ECDD', deep:'#173A2D' },
+  cobalt:{ bg:'#2145C7', big:'#FFB9D2', ink:'#FFFFFF', soft:'#E2E9FB', deep:'#17318F' },
+  rose:{ bg:'#F4C3CC', big:'#B8143C', ink:'#4A0B1B', soft:'#FCECEE', deep:'#8E1030' },
+  butter:{ bg:'#F6DF93', big:'#1D3B8B', ink:'#182B5E', soft:'#FCF4DA', deep:'#1D3B8B' },
+  cream:{ bg:'#EDE3D3', big:'#23211E', ink:'#23211E', soft:'#F7F1E7', deep:'#23211E' },
+  black:{ bg:'#19191B', big:'#F6F1E8', ink:'#F6F1E8', soft:'#ECEAE6', deep:'#19191B' }
+};
+// 옷의 평균 색을 보고 옷이 돋보이는 바탕색 고르기
+function autoTone(im){
+  if(im.tone) return im.tone;
+  const c = document.createElement('canvas'); c.width = c.height = 40; const t = c.getContext('2d', { willReadFrequently:true });
+  if(im.isCut) t.drawImage(im, 0, 0, 40, 40); else cover(t, im, -14, -14, 68, 68);
+  const d = t.getImageData(0, 0, 40, 40).data; let R = 0, G = 0, B = 0, n = 0;
+  for(let i = 0; i < d.length; i += 4) if(d[i + 3] > 200){ R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
+  if(!n) return 'burgundy'; R /= n; G /= n; B /= n;
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B), sat = mx ? (mx - mn) / mx : 0, lum = (R * .3 + G * .59 + B * .11);
+  let h = 0; if(mx > mn){ h = mx === R ? ((G - B) / (mx - mn) + 6) % 6 : mx === G ? (B - R) / (mx - mn) + 2 : (R - G) / (mx - mn) + 4; h *= 60; }
+  let k;
+  if(sat < .14) k = lum < 95 ? 'rose' : 'burgundy';
+  else if(h < 15 || h >= 320) k = 'cream';
+  else if(h < 42) k = lum < 90 ? 'butter' : 'forest';
+  else if(h < 70) k = sat > .35 ? 'cobalt' : 'forest';
+  else if(h < 170) k = 'rose';
+  else if(h < 265) k = 'butter';
+  else k = 'cream';
+  return im.tone = k;
+}
+const numOf = s => { const m = String(s || '').replace(/[,\s]/g, '').match(/^(\d{3,9})원?$/); return m ? +m[1] : 0; };
+const won = s => { const n = numOf(s); return n ? n.toLocaleString('ko-KR') + '원' : String(s || '').trim(); };
+// 정가와 판매가를 둘 다 적었을 때만 할인율을 계산해요
+function offRate(it){ const a = numOf(it.was), b = numOf(it.price); return a && b && a > b ? Math.floor((a - b) / a * 100) : 0; }
+// 글자 한 줄: 폭을 넘으면 줄여서 넣고, 차지한 폭을 돌려줘요
+function put(x, s, px, y, o){
+  const w = o.w || 700, f = o.f || SANS, ls = o.ls || 0; let z = o.z;
+  if('letterSpacing' in x) x.letterSpacing = ls + 'px';
+  x.font = `${w} ${z}px ${f}`; const m = x.measureText(s).width;
+  if(o.max && m > o.max){ z = Math.max(18, Math.floor(z * o.max / m)); x.font = `${w} ${z}px ${f}`; }
+  x.textAlign = o.a || 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = o.c; x.fillText(s, px, y);
+  const r = x.measureText(s).width; if('letterSpacing' in x) x.letterSpacing = '0px'; return r;
+}
+// 두 줄까지 큰 제목. 마지막 줄 기준선이 y가 되게 위로 쌓고, 제목 윗선을 돌려줘요
+function headUp(x, s, px, y, o){
+  const f = o.f || SANS, w = o.w || 800; let z = o.z, L;
+  if('letterSpacing' in x) x.letterSpacing = '0px';
+  for(;;){ x.font = `${w} ${z}px ${f}`; L = wrapLines(x, s, o.max, 9); if((L.length <= 2 && L.every(l => x.measureText(l).width <= o.max)) || z <= 34) break; z -= 3; }
+  L = L.slice(0, 2);
+  L.forEach((l, i) => put(x, l, px, y - (L.length - 1 - i) * z * 1.2, { ...o, z, w, f }));
+  return y - (L.length - 1) * z * 1.2 - z * .9;
+}
+function priceTag(x, it, px, y, o){ // 왼쪽 정렬 가격 묶음: 정가(취소선) → 할인율 + 판매가
+  const off = offRate(it), z = o.z; let cx = px;
+  if(!it.price) return;
+  if(off){
+    const ww = put(x, won(it.was), px, y - z * .98 - 6, { z:Math.max(34, Math.round(z * .42)), w:500, c:o.sub });
+    x.strokeStyle = o.sub; x.lineWidth = 3; x.beginPath(); x.moveTo(px, y - z * .98 - 18); x.lineTo(px + ww, y - z * .98 - 18); x.stroke();
+    cx += put(x, off + '%', px, y, { z, w:900, c:o.hot }) + z * .28;
+  }
+  put(x, won(it.price), cx, y, { z, w:900, c:o.c, max:o.max - (cx - px) });
+}
+function shopLine(){ return [S.stLoc, S.stName || '패션삼성동'].filter(Boolean).join(' '); }
+function mark(x, px, y, c, a = 'left', z = 32){
+  if(LOGO){ const h = z * 1.9, w = LOGO.naturalWidth / LOGO.naturalHeight * h; x.drawImage(LOGO, a === 'left' ? px : a === 'right' ? px - w : px - w / 2, y - h * .75, w, h); return; }
+  put(x, S.stName || '패션삼성동', px, y, { z, w:800, c, a });
+}
+// 옷 올리기: 오려낸 옷은 그림자와 함께, 일반 사진은 상자를 꽉 채워요
+function subject(x, im, X, Y, w, h, o = {}){
+  if(!im.isCut){
+    x.save(); if(o.arch) archPath(x, X, Y, w, h); else roundRect(x, X, Y, w, h, o.r ?? 0); x.clip(); cover(x, im, X, Y, w, h, .3); x.restore(); return;
+  }
+  const s = Math.min(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s, ix = X + (w - iw) / 2, iy = Y + (h - ih) * (o.v ?? .5), O = 20000;
+  x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  const sh = (a, b, dx, dy) => { x.shadowColor = `rgba(20,10,8,${a})`; x.shadowBlur = b; x.shadowOffsetX = O + dx; x.shadowOffsetY = dy; x.drawImage(im, ix - O, iy, iw, ih); };
+  sh(o.dark ? .42 : .26, 60, 18, 34); sh(.22, 14, 4, 8);
+  x.shadowColor = 'transparent'; x.drawImage(im, ix, iy, iw, ih); x.restore();
+}
+function archPath(x, X, Y, w, h){ x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X, Y + w / 2); x.arc(X + w / 2, Y + w / 2, w / 2, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); }
+function glow(x, cx, cy, r, a){ const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+function pill(x, s, X, Y, bg, c, z = 28, right){
+  x.font = `800 ${z}px ${SANS}`; const w = x.measureText(s).width + z * 1.5, h = z * 1.9, L = right ? X - w : X;
+  x.fillStyle = bg; roundRect(x, L, Y, w, h, h / 2); x.fill(); put(x, s, L + w / 2, Y + h * .68, { z, w:800, c, a:'center' });
+}
+
 async function compose(im, pf, it){
   await loadFonts();
   const W = pf.w, H = pf.h, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'); x.fillStyle = '#FAF7F2'; x.fillRect(0, 0, W, H);
-  const tt = TYPE_TXT[it.type] || TYPE_TXT.new;
-  const name = it.name || '이번 주 새로 들어온 옷';
-  const ink = '#1F1E1C', acc = '#C8A98A', accD = '#a9876a';
-  const frame = ST.frame;
-
+  const x = c.getContext('2d'); x.fillStyle = '#F7F4EF'; x.fillRect(0, 0, W, H);
+  const frame = FRAMES.some(f => f[0] === ST.frame) ? ST.frame : 'poster';
   if(frame === 'clean'){
     photoArea(x, im, 0, 0, W, H);
-    x.globalAlpha = .9; brandMark(x, W, H - 44, '#ffffff', 'right', 20); x.globalAlpha = 1;
+    x.globalAlpha = .9; brandMark(x, W, H - 44, im.isCut ? '#9a9187' : '#ffffff', 'right', 20); x.globalAlpha = 1; return c;
   }
-
-  if(frame === 'minimal'){
-    const m = 40, bottom = H >= 1800 ? 330 : 250;
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-    photoArea(x, im, m, m, W - m * 2, H - m - bottom);
-    x.strokeStyle = '#E7DFD3'; x.lineWidth = 2; x.strokeRect(m, m, W - m * 2, H - m - bottom);
-    const by = H - bottom;
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = accD;
-    x.font = `600 24px ${SANS}`; if('letterSpacing' in x) x.letterSpacing = '7px';
-    x.fillText(tt.eye, W / 2, by + 66); if('letterSpacing' in x) x.letterSpacing = '0px';
-    const fs = fitText(x, name, W - 160, 52, SERIF, 700, 32); x.fillStyle = ink; x.font = `700 ${fs}px ${SERIF}`;
-    x.fillText(name, W / 2, by + 66 + fs + 22);
-    const sub = [it.color, priceLine(it)].filter(Boolean).join('   ·   ');
-    if(sub){ x.font = `500 28px ${SANS}`; x.fillStyle = '#6d6862'; x.fillText(sub, W / 2, by + 66 + fs + 22 + 50); }
-    brandMark(x, W, H - 34, '#b3aca2', 'center', 16);
-  }
-
-  if(frame === 'magazine'){
-    photoArea(x, im, 0, 0, W, H);
-    const g = x.createLinearGradient(0, 0, 0, H * .34); g.addColorStop(0, 'rgba(255,253,249,.78)'); g.addColorStop(1, 'rgba(255,253,249,0)');
-    x.fillStyle = g; x.fillRect(0, 0, W, H * .34);
-    const g2 = x.createLinearGradient(0, H * .72, 0, H); g2.addColorStop(0, 'rgba(255,253,249,0)'); g2.addColorStop(1, 'rgba(255,253,249,.88)');
-    x.fillStyle = g2; x.fillRect(0, H * .72, W, H * .28);
-    x.textAlign = 'left'; x.fillStyle = accD; x.font = `600 24px ${SANS}`;
-    if('letterSpacing' in x) x.letterSpacing = '8px'; x.fillText(tt.eye, 64, 96); if('letterSpacing' in x) x.letterSpacing = '0px';
-    x.fillStyle = ink; x.font = `700 66px ${SERIF}`;
-    const lines = wrapLines(x, name, W - 128, 2);
-    lines.forEach((l, i) => x.fillText(l, 64, 176 + i * 80));
-    x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.moveTo(64, 176 + (lines.length - 1) * 80 + 34); x.lineTo(160, 176 + (lines.length - 1) * 80 + 34); x.stroke();
-    const sub = [it.color, priceLine(it)].filter(Boolean).join('  ·  ');
-    if(sub){ x.font = `600 32px ${SANS}`; x.fillStyle = ink; x.textAlign = 'left'; x.fillText(sub, 64, H - 108); }
-    brandMark(x, W, H - 56, '#5b5853', 'left', 18);
-  }
-
-  if(frame === 'sticker'){
-    const m = 36; x.fillStyle = '#FBF3EA'; x.fillRect(0, 0, W, H);
-    const lh = H >= 1800 ? 300 : 236;
-    const ph = H - m * 2 - lh;
-    x.save(); roundRect(x, m, m, W - m * 2, ph, 34); x.clip(); photoArea(x, im, m, m, W - m * 2, ph); x.restore();
-    // 스티커
-    const r = 96, cx = W - m - r - 18, cy = m + r + 18;
-    x.save(); x.translate(cx, cy); x.rotate(-.18);
-    x.fillStyle = acc; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = '#fff'; x.lineWidth = 5; x.setLineDash([2, 10]); x.lineCap = 'round'; x.beginPath(); x.arc(0, 0, r - 14, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const sl = tt.stk.split('\n'); x.font = `800 ${sl.length > 1 ? 38 : 46}px ${SANS}`;
-    sl.forEach((s, i) => x.fillText(s, 0, (i - (sl.length - 1) / 2) * 42));
-    x.restore();
-    // 라벨
-    const sub = [it.color, priceLine(it)].filter(Boolean).join('  ·  ');
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    const fs = fitText(x, name, W - 220, 50, SANS, 800, 30);
-    const ch = sub ? fs + 96 : fs + 56, ly = m + ph + (lh - 34 - ch) / 2;
-    x.fillStyle = '#ffffff'; roundRect(x, m + 30, ly, W - (m + 30) * 2, ch, 26); x.fill();
-    x.strokeStyle = '#EADCCB'; x.lineWidth = 2; roundRect(x, m + 30, ly, W - (m + 30) * 2, ch, 26); x.stroke();
-    x.fillStyle = ink; x.font = `800 ${fs}px ${SANS}`;
-    x.fillText(name, W / 2, ly + 24 + fs * .86);
-    if(sub){ x.font = `600 28px ${SANS}`; x.fillStyle = accD; x.fillText(sub, W / 2, ly + 24 + fs * .86 + 46); }
-    brandMark(x, W, H - 24, '#b9ab98', 'center', 15);
-  }
+  const tt = TYPE_TXT[it.type] || TYPE_TXT.new, P = TONES[ST.tone] || TONES[autoTone(im)];
+  const story = H > 1700, sq = H < 1200, M = 60;
+  const T = story ? 210 : 60, B = H - (story ? 270 : 56); // 스토리는 위아래가 앱 버튼에 가려져서 글자를 안쪽에 둬요
+  const off = offRate(it), HOT = '#E4002B', name = (it.name || '').trim(), hook = (it.hook || '').trim(), head = hook || name, event = (it.event || '').trim();
+  const D = { W, H, T, B, M, P, tt, off, HOT, name, hook, head, event, story, sq, it };
+  ({ poster:dPoster, price:dPrice, look:dLook, block:dBlock, detail:dDetail })[frame](x, im, D);
   return c;
+}
+// 1) 컬러 포스터: 옷이 큰 글자 앞으로 나와요
+function dPoster(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, sq }){
+  x.fillStyle = P.bg; x.fillRect(0, 0, W, H); glow(x, W / 2, H * .5, W * .75, .16);
+  mark(x, M, T + 24, P.ink); put(x, event || tt.kr, W - M, T + 24, { z:32, w:700, c:P.ink, a:'right', max:W * .6 });
+  const word = off ? off + '%' : tt.word; let z = 700; x.font = `400 ${z}px ${DISP}`; if('letterSpacing' in x) x.letterSpacing = '0px';
+  const m = x.measureText(word); z = Math.min(z * (W - M * 1.5) / m.width, (H * (off ? .25 : sq ? .32 : .34)) / (m.actualBoundingBoxAscent / z));
+  x.font = `400 ${z}px ${DISP}`; const cap = x.measureText(word).actualBoundingBoxAscent, by = T + 70 + cap;
+  put(x, word, W / 2, by, { z, w:400, f:DISP, c:P.big, a:'center' });
+  const lh = head || it.price ? (it.price && head ? 208 : 130) + (off ? 50 : 0) : 10;
+  const top = T + 70 + cap * (off ? .8 : im.isCut ? .5 : .62), bot = B - lh;
+  subject(x, im, im.isCut ? 90 : W * .2, top, im.isCut ? W - 180 : W * .6, bot - top - 20, { r:28, dark:true, v:.6 });
+  if(it.price){
+    if(head) put(x, head, M, B - 100 - (off ? 50 : 0), { z:54, w:800, c:P.ink, max:W - M * 2 });
+    priceTag(x, it, M, B, { z:76, c:P.ink, sub:P.ink, hot:P.big, max:W - M * 2 });
+  } else if(head) headUp(x, head, M, B - 8, { z:66, max:W - M * 2, c:P.ink });
+}
+// 2) 가격 강조: 쇼핑몰 대표 이미지처럼
+function dPrice(x, im, { W, H, T, B, M, P, tt, off, HOT, head, name, hook, event, it, story, sq }){
+  const rows = (head ? 78 : 0) + (it.price ? (off ? 168 : 124) : 0) + (hook && name ? 48 : 0);
+  const ph = rows ? rows + 168 + (H - B) - 56 : 110 + (H - B) - 56, y0 = H - ph;
+  x.fillStyle = P.soft; x.fillRect(0, 0, W, H); glow(x, W / 2, y0 * .48, W * .6, .85);
+  if(im.isCut) subject(x, im, 60, T + 20, W - 120, y0 - T - 50, { v:.5 }); else { x.save(); x.beginPath(); x.rect(0, 0, W, y0); x.clip(); cover(x, im, 0, 0, W, y0, .3); x.restore(); }
+  x.fillStyle = '#fff'; x.fillRect(0, y0, W, ph);
+  pill(x, event || tt.kr, M, T, off || it.type === 'sale' ? HOT : P.deep, '#fff', 34);
+  let y = y0 + 40;
+  if(hook && name){ put(x, hook, M, y + 34, { z:32, w:600, c:HOT, max:W - M * 2 }); y += 48; }
+  if(head){ put(x, name || hook, M, y + 54, { z:52, w:700, c:'#1A1A1A', max:W - M * 2 }); y += 78; }
+  if(it.price){ y += off ? 168 : 124; priceTag(x, it, M, y - 14, { z:104, c:'#111', sub:'#8d8d8d', hot:HOT, max:W - M * 2 }); }
+  mark(x, M, B, '#1A1A1A'); put(x, S.stContact || S.stLoc || '', W - M, B, { z:30, w:600, c:'#6c6862', a:'right', max:W * .6 });
+}
+// 3) 룩북: 화면을 꽉 채운 사진 위에 큰 제목
+function dLook(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, sq }){
+  const dark = '#17120F';
+  if(im.isCut){
+    x.fillStyle = P.bg; x.fillRect(0, 0, W, H); glow(x, W * .5, H * .36, W * .8, .3);
+    subject(x, im, 20, T + 10, W - 40, (head || it.price ? H * (sq ? .74 : .77) : H * .93) - T, { v:.4, dark:true });
+  } else {
+    const rh = Math.min(H, Math.max(H * .7, W * im.naturalHeight / im.naturalWidth));
+    x.fillStyle = dark; x.fillRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, rh); x.clip(); cover(x, im, 0, 0, W, rh, .3); x.restore();
+    if(rh < H){ const g = x.createLinearGradient(0, rh * .7, 0, rh); g.addColorStop(0, 'rgba(23,18,15,0)'); g.addColorStop(1, dark); x.fillStyle = g; x.fillRect(0, rh * .7, W, rh * .3 + 1); }
+    const g2 = x.createLinearGradient(0, 0, 0, T + 120); g2.addColorStop(0, 'rgba(15,10,8,.45)'); g2.addColorStop(1, 'rgba(15,10,8,0)'); x.fillStyle = g2; x.fillRect(0, 0, W, T + 120);
+  }
+  const g = x.createLinearGradient(0, H * .45, 0, H); [0, .04, .16, .4, .66, .82, .9].forEach((a, i) => g.addColorStop(i / 6, `rgba(15,10,8,${a})`));
+  x.fillStyle = g; x.fillRect(0, H * .45, W, H * .55);
+  const top = im.isCut ? P.ink : '#fff';
+  mark(x, M, T + 24, top); put(x, event || tt.kr, W - M, T + 24, { z:32, w:700, c:top, a:'right', max:W * .6 });
+  let y = B;
+  if(it.price){ const z = 60; priceTag(x, it, M, y, { z, c:'#fff', sub:'rgba(255,255,255,.75)', hot:'#FF8A7A', max:W - M * 2 }); y -= off ? 134 : 90; }
+  if(hook && name){ put(x, name, M, y, { z:36, w:500, c:'rgba(255,255,255,.88)', max:W - M * 2 }); y -= 64; }
+  if(head) y = headUp(x, head, M, y, { z:sq ? 84 : 100, f:SERIF, w:700, max:W - M * 2, c:'#fff' }) - 26;
+  put(x, tt.script, M, y, { z:head ? 46 : 110, f:DIDOT, w:'italic 500', c:'#fff' });
+}
+// 4) 컬러블록: 아치 창에서 옷이 튀어나와요
+function dBlock(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, story, sq }){
+  const info = !!(head || it.price), two = head && it.price;
+  x.font = `700 ${sq ? 60 : 72}px ${SERIF}`; const twoLine = head && x.measureText(head).width > W - M * 2;
+  const split = info ? B - (two ? (sq ? 230 : 270) : 170) - (twoLine ? 90 : 0) : B - 120;
+  x.fillStyle = P.soft; x.fillRect(0, 0, W, H); x.fillStyle = P.bg; x.fillRect(0, split, W, H - split);
+  const aw = sq ? 560 : 720, ay = T + (sq ? 70 : 96), ax = (W - aw) / 2;
+  mark(x, M, T + 24, P.deep); put(x, event || tt.kr, W - M, T + 24, { z:32, w:700, c:P.deep, a:'right', max:W * .6 });
+  x.fillStyle = P.bg; archPath(x, ax, ay, aw, split - ay + 1); x.fill();
+  if(im.isCut) subject(x, im, 70, ay + 34, W - 140, split - ay - 24, { v:.6 }); else subject(x, im, ax + 22, ay + 22, aw - 44, split - ay - 22, { arch:true });
+  // 둥근 배지: 할인율이 있으면 할인율, 없으면 목적
+  const r = sq ? 92 : 108, bx = W - M - r + 10, byy = ay + r + (sq ? 20 : 50); x.fillStyle = off ? '#E4002B' : P.big; x.beginPath(); x.arc(bx, byy, r, 0, 7); x.fill();
+  const bc = off ? '#fff' : (P.big === '#23211E' || P.big === '#B8143C' || P.big === '#1D3B8B' ? '#fff' : P.deep);
+  put(x, off ? off + '%' : tt.word, bx, byy + (off ? r * .27 : r * .2), { z:off ? r * .8 : r * .6, f:DISP, w:400, c:bc, a:'center', max:r * 1.6 });
+  if(!info){ put(x, tt.script, W / 2, B - 20, { z:76, f:DIDOT, w:'italic 500', c:P.ink, a:'center' }); return; }
+  if(head) headUp(x, head, W / 2, it.price ? B - 118 : B - 40, { z:sq ? 60 : 72, f:SERIF, w:700, max:W - M * 2, c:P.ink, a:'center' });
+  if(it.price){
+    const p = won(it.price); x.font = `800 50px ${SANS}`; const pw = Math.min(W - M * 2, x.measureText(p).width + 90);
+    x.fillStyle = P.ink; roundRect(x, (W - pw) / 2, B - 78, pw, 84, 42); x.fill(); put(x, p, W / 2, B - 18, { z:50, w:800, c:P.bg, a:'center', max:pw - 50 });
+  }
+}
+// 5) 디테일: 전체 모습 + 확대 두 장 + 상품 정보
+function dDetail(x, im, { W, H, T, B, M, P, tt, off, HOT, head, name, hook, event, it, sq }){
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const facts = [it.color && ['컬러', it.color], it.size && ['사이즈', it.size], ...(it.notes || []).map(n => ['포인트', n])].filter(Boolean).slice(0, sq ? 2 : 3);
+  const ih = (head ? 84 : 0) + (it.price ? (off ? 138 : 96) : 0) + (facts.length ? 18 : 0) + facts.length * 50 + 74;
+  put(x, tt.script, M, T + 44, { z:60, f:DIDOT, w:'italic 500', c:P.deep }); put(x, event || shopLine(), W - M, T + 38, { z:31, w:700, c:'#5c5751', a:'right', max:W * .55 });
+  const gy = T + 84, gh = B - ih - gy, g = 14, sw = Math.min((gh - g) / 2, 330), mw = W - M * 2 - g - sw, X2 = M + mw + g;
+  x.save(); x.beginPath(); x.rect(M, gy, mw, gh); x.clip(); x.fillStyle = P.soft; x.fillRect(M, gy, mw, gh); glow(x, M + mw / 2, gy + gh * .45, mw * .7, .7);
+  if(im.isCut) subject(x, im, M + 24, gy + 24, mw - 48, gh - 48); else cover(x, im, M, gy, mw, gh, .3); x.restore();
+  const iw = im.naturalWidth, ihh = im.naturalHeight, qh = (gh - g) / 2;
+  [[.5, im.isCut ? .2 : .3], [.52, im.isCut ? .56 : .62]].forEach(([fx, fy], i) => { // 옷의 위쪽과 가운데를 확대
+    const cw = Math.min(iw, ihh) * .42, ch = cw * qh / sw, Y = gy + i * (qh + g);
+    x.fillStyle = i ? P.bg : P.soft; x.fillRect(X2, Y, sw, qh);
+    const sx = Math.max(0, Math.min(iw - cw, iw * fx - cw / 2)), sy = Math.max(0, Math.min(ihh - ch, ihh * fy - ch / 2)); x.drawImage(im, sx, sy, cw, Math.min(ch, ihh), X2, Y, sw, qh);
+  });
+  let y = gy + gh + 24;
+  if(head){ put(x, name || hook, M, y + 58, { z:56, w:800, c:'#161616', max:W - M * 2 }); y += 84; }
+  if(it.price){ y += off ? 138 : 96; priceTag(x, it, M, y - 14, { z:76, c:'#161616', sub:'#8d8d8d', hot:HOT, max:W - M * 2 }); }
+  if(facts.length) y += 18;
+  facts.forEach(([k, v]) => { put(x, k, M, y + 36, { z:30, w:700, c:P.deep }); put(x, v, M + 120, y + 36, { z:31, w:500, c:'#3a3632', max:W - M * 2 - 120 }); y += 50; });
+  mark(x, W - M, B, '#161616', 'right', 30);
 }
 function roundRect(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
 
@@ -812,7 +1132,13 @@ async function runOne(r, demo){
   r.status = 'run'; updateCard(r);
   try{
     let im;
-    if(demo) im = await loadImg(r.photo.url);
+    if(demo){
+      if(ST.cut !== false){
+        let t = 0;
+        try{ im = await cutout(r.photo, msg => { r.msg = msg; const n = Date.now(); if(n - t > 250){ t = n; updateCard(r); } }); }
+        catch(e){ console.error(e); r.note = e.noCloth || e.message === '옷을 찾지 못했어요' ? '사진에서 옷을 또렷하게 찾지 못해서 원래 사진으로 꾸몄어요. 한 벌만 밝은 곳에서 전체가 나오게 찍어 보세요.' : '배경을 지우지 못해서 원래 사진으로 꾸몄어요. 인터넷 연결을 확인하고 다시 눌러 보세요.'; im = await loadImg(r.photo.url); }
+      } else im = await loadImg(r.photo.url);
+    }
     else{
       const prompt = buildPrompt(r.scene, r.it);
       const res = r.engine === 'gemini' ? await callGemini(prompt, '4:5') : await callOpenAI(prompt);
@@ -847,7 +1173,7 @@ function fillCard(d, r){
     ${r.status === 'err' ? '<span class="badge err">실패</span>' : ''}<div class="spacer"></div></div>`;
   const h = d.querySelector('.res-h');
   if(r.status === 'wait' || r.status === 'run'){
-    d.insertAdjacentHTML('beforeend', `<div class="prog">${r.status === 'run' ? (r.engine === 'own' ? '<span class="spin"></span>&nbsp; 사진을 꾸미고 있어요' : '<span class="spin"></span>&nbsp; AI가 사진을 만들고 있어요 (보통 20초~1분)') : '차례를 기다리는 중'}</div>`);
+    d.insertAdjacentHTML('beforeend', `<div class="prog">${r.status === 'run' ? (r.engine === 'own' ? `<span class="spin"></span>&nbsp; ${esc(r.msg || '사진을 꾸미고 있어요')}` : '<span class="spin"></span>&nbsp; AI가 사진을 만들고 있어요 (보통 20초~1분)') : '차례를 기다리는 중'}</div>`);
     return;
   }
   if(r.status === 'err'){
@@ -860,6 +1186,7 @@ function fillCard(d, r){
     if(KEYS[other]){ const b = el('button', { class:'btn ghost sm' }, `${ENG_NAME[other]}로 만들기`); b.onclick = () => retry(r, other); h.appendChild(b); }
   }
   if(r.status !== 'done') return;
+  if(r.note) d.insertAdjacentHTML('beforeend', `<div class="prog" style="margin:4px 0 8px;color:var(--accent-d)">${esc(r.note)}</div>`);
   if(r.engine === 'gemini' || r.engine === 'openai'){ const cmp = el('button', { class:'btn ghost sm' }, '원본과 비교'); cmp.onclick = () => showCompare(r); h.appendChild(cmp); }
   const outs = el('div', { class:'outs' });
   r.outputs.forEach(o => {
@@ -911,7 +1238,7 @@ function makeCopy(tab){
   const notes = it.notes.length ? it.notes : ['[특징을 적어 주세요]'];
   const where = [S.stLoc, st].filter(Boolean).join(' ');
   const contact = S.stContact ? `문의: ${S.stContact}` : '';
-  const price = it.price ? `가격: ${it.price}` : '';
+  const price = it.price ? `가격: ${offRate(it) ? `${won(it.was)} → ` : ''}${won(it.price)}` : '';
   const sizeL = it.size ? `사이즈·소재: ${it.size}` : '';
   const tags = S.stTags || '';
   const open = {
