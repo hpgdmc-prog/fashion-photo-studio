@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+KR:wght@500;700&family=Playfair+Display:ital,wght@1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700&family=Playfair+Display:ital,wght@1,500&display=swap">
 <style>
 :root{
   --ink:#1F1E1C; --ink2:#5b5853; --ink3:#8f8a83;
@@ -139,6 +139,40 @@ dialog::backdrop{background:rgba(31,30,28,.35)}
 .free a{color:var(--accent-d);font-weight:600}
 .empty{color:var(--ink3);font-size:14px;text-align:center;padding:18px}
 footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
+.mine{display:flex;align-items:center;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.mine>div{flex:1;font-size:13px;color:var(--ink3);line-height:1.5}
+.mine b{display:block;font-size:14.5px;color:var(--ink)}
+.mine .btn,.lib .btn,.out>.btn{flex:0 0 auto;white-space:nowrap}
+.ed{box-shadow:0 0 0 100vmax #fff;position:fixed;left:0;right:0;top:0;height:100%;z-index:48;background:#EFEAE3;display:flex;flex-direction:column;overscroll-behavior:contain}
+.ed[hidden]{display:none}
+.ed-h{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#fff;border-bottom:1px solid var(--line)}
+.ed-h .icon-btn:disabled{opacity:.35}
+.ed-h .go{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.ed-s{flex:1;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.ed-s canvas{display:block;box-shadow:0 6px 24px rgba(40,30,20,.2);touch-action:none}
+.ed-p{background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));max-height:46%;overflow:auto;-webkit-overflow-scrolling:touch}
+.ed-p .tabs{margin:0 0 10px;flex-wrap:nowrap}
+.ed-p .tabs .chip{flex:1;justify-content:center;font-weight:700}
+.ed-b{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;max-width:620px;margin:0 auto}
+.ed-b textarea,.lib input{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.4;background:#fffdfa;resize:none}
+.ed-l{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.ed-l .chip{flex:0 0 auto;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ed-l .chip.off{opacity:.5;text-decoration:line-through}
+.ed-r{display:flex;align-items:center;gap:8px;font-size:13px}
+.ed-r>span:first-child{flex:0 0 42px;color:var(--ink3)}
+.ed-r input[type=range]{flex:1;min-width:0;height:32px;accent-color:var(--ink)}
+.sw{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.18);cursor:pointer;padding:0}
+.sw.on{outline:2.5px solid var(--ink);outline-offset:2px}
+.cp{flex:0 0 40px;width:40px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:3px}
+.ed-n{font-size:13px;color:var(--ink3);line-height:1.5;margin:0}
+.lib-s{display:flex;gap:8px;margin-bottom:6px}
+.lib-s[hidden]{display:none}
+.lib-m{min-height:20px;font-size:13px;color:var(--accent-d);margin:0 0 8px}
+.lib-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.lib-i{display:flex;flex-direction:column;gap:6px;font-size:13.5px;min-width:0}
+.lib-i img{width:100%;height:170px;object-fit:contain;background:#f3eee7;border-radius:12px}
+.lib-i b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-i small{color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -187,7 +221,9 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
           <option value="style">코디 제안</option>
           <option value="sale">세일·이벤트</option>
           <option value="news">매장 소식</option>
+          <option value="custom">직접 입력…</option>
         </select>
+        <input id="iPurpose" maxlength="24" placeholder="예) 설맞이 감사제" style="margin-top:8px" hidden>
       </label>
       <label class="f">옷 종류
         <select id="iKind">
@@ -240,6 +276,7 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
     <div class="opts" id="platforms"></div>
     <div style="margin-top:14px" class="row"><span class="lab">디자인</span><span id="frameChips" class="row"></span></div>
     <div style="margin-top:10px" class="row"><span class="lab">바탕색</span><span id="toneChips" class="row"></span></div>
+    <div class="mine"><div><b>직접 꾸미기</b><span>만든 사진 아래 ‘직접 꾸미기’를 누르면 배경·문구·옷 위치를 바꿀 수 있어요.</span></div><button class="btn ghost sm" id="libBtn">저장한 디자인</button></div>
   </section>
 
   <!-- 5. 엔진 -->
@@ -332,13 +369,35 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
   <div id="installSteps"></div>
   <div class="sect"><div class="row"><div class="spacer"></div><button class="btn main sm" style="flex:0 0 auto;height:42px" onclick="document.getElementById('installDlg').close()">닫기</button></div></div>
 </div></dialog>
+<!-- 직접 꾸미기 -->
+<div class="ed" id="ed" role="dialog" aria-label="직접 꾸미기" hidden>
+  <div class="ed-h">
+    <button class="icon-btn" id="edClose">닫기</button>
+    <button class="icon-btn" id="edUndo" aria-label="되돌리기">↩︎</button>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="edLib">저장·불러오기</button>
+    <button class="icon-btn go" id="edDone">완료</button>
+  </div>
+  <div class="ed-s" id="edStage"><canvas id="edCv"></canvas></div>
+  <div class="ed-p"><div class="tabs" id="edTabs"></div><div class="ed-b" id="edBody"></div></div>
+</div>
+<input type="file" id="edBgFile" accept="image/*" hidden>
+<!-- 저장한 디자인 -->
+<dialog id="libDlg"><div class="dlg lib">
+  <h3>저장한 디자인</h3>
+  <p class="hint">이 기기에만 저장돼요. 앱을 지우거나 브라우저 기록을 지우면 함께 사라지니, 완성한 사진은 따로 저장해 두세요.</p>
+  <div class="lib-s" id="libSave"><input id="libName" maxlength="30" placeholder="디자인 이름"><button class="btn main sm" id="libSaveBtn" style="height:44px">저장</button></div>
+  <p class="lib-m" id="libMsg" role="status"></p>
+  <div class="lib-g" id="libList"></div>
+  <div class="sect"><div class="row"><div class="spacer"></div><button class="btn ghost sm" id="libClose">닫기</button></div></div>
+</div></dialog>
 <div class="viewer" id="viewer"></div>
 <div class="toast" id="toast"></div>
 <div class="upd" id="upd" role="status" hidden><div class="t"><b>새 버전이 나왔어요</b><span id="updV"></span></div><button class="x" id="updLater">나중에</button><button id="updGo">업데이트</button></div>
 
 <script>
 'use strict';
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.6.0';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -411,14 +470,17 @@ function blobToB64(blob){ return new Promise(r => { const fr = new FileReader();
 function info(){
   return {
     name: $('#iName').value.trim(), price: $('#iPrice').value.trim(), was: $('#iWas').value.trim(), hook: $('#iHook').value.trim(), event: $('#iEvent').value.trim(), color: $('#iColor').value.trim(),
-    size: $('#iSize').value.trim(), type: $('#iType').value, kind: $('#iKind').value,
+    size: $('#iSize').value.trim(), type: $('#iType').value, purpose: $('#iPurpose').value.trim(), kind: $('#iKind').value,
     notes: $('#iNotes').value.split('\n').map(s => s.trim()).filter(Boolean)
   };
 }
-['iName','iPrice','iWas','iHook','iEvent','iColor','iSize','iType','iKind','iNotes'].forEach(id => {
+['iName','iPrice','iWas','iHook','iEvent','iColor','iSize','iType','iPurpose','iKind','iNotes'].forEach(id => {
   const v = LS.get('f_' + id, null); if(v !== null) $('#' + id).value = v;
   $('#' + id).addEventListener('input', () => { LS.set('f_' + id, $('#' + id).value); renderCopy(); });
 });
+
+const showPurpose = () => { $('#iPurpose').hidden = $('#iType').value !== 'custom'; };
+showPurpose(); $('#iType').addEventListener('change', () => { showPurpose(); if(!$('#iPurpose').hidden) $('#iPurpose').focus(); });
 
 /* ---------------- 사진 올리기 ---------------- */
 const drop = $('#drop'), file = $('#file');
@@ -664,15 +726,6 @@ function contain(x, im, dx, dy, dw, dh){
   const s = Math.min(dw / iw, dh / ih), w = iw * s, h = ih * s;
   x.drawImage(im, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
 }
-// 사진 자리 채우기. 오려낸 옷이면 스튜디오 배경에 올리고,
-// 일반 사진은 비율이 비슷하면 꽉 채우고, 많이 다르면 사진 가장자리 색으로 자연스럽게 이어 붙여요(흐린 테두리 없음).
-function photoArea(x, im, dx, dy, dw, dh, opt = {}){
-  if(im.isCut){ studioScene(x, im, dx, dy, dw, dh, opt); return; }
-  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
-  const ra = iw / ih, rb = dw / dh;
-  if(Math.abs(ra - rb) / rb < .12){ cover(x, im, dx, dy, dw, dh); return; }
-  extendFit(x, im, dx, dy, dw, dh);
-}
 function edgeColor(im, side){
   const c = document.createElement('canvas'); c.width = 16; c.height = 16; const t = c.getContext('2d', { willReadFrequently:true });
   const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = .04;
@@ -682,63 +735,6 @@ function edgeColor(im, side){
   for(let i = 0; i < d.length; i += 4){ R += d[i]; G += d[i + 1]; B += d[i + 2]; }
   const n = d.length / 4; return `rgb(${Math.round(R / n)},${Math.round(G / n)},${Math.round(B / n)})`;
 }
-function extendFit(x, im, dx, dy, dw, dh){
-  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
-  const s = Math.min(dw / iw, dh / ih), w = Math.round(iw * s), h = Math.round(ih * s);
-  const px = dx + (dw - w) / 2, py = dy + (dh - h) / 2, wide = w < dw - 1; // wide: 좌우가 남음
-  const a = edgeColor(im, wide ? 'left' : 'top'), b = edgeColor(im, wide ? 'right' : 'bottom');
-  const g = wide ? x.createLinearGradient(dx, 0, dx + dw, 0) : x.createLinearGradient(0, dy, 0, dy + dh);
-  g.addColorStop(0, a); g.addColorStop(1, b);
-  x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip(); x.fillStyle = g; x.fillRect(dx, dy, dw, dh);
-  // 사진 가장자리를 부드럽게 녹여서 경계선이 안 보이게
-  const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d');
-  tx.drawImage(im, 0, 0, w, h); tx.globalCompositeOperation = 'destination-out';
-  const f = Math.round((wide ? w : h) * .07);
-  const fade = (x0, y0, x1, y1) => { const gg = tx.createLinearGradient(x0, y0, x1, y1); gg.addColorStop(0, 'rgba(0,0,0,1)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); tx.fillStyle = gg; };
-  if(wide){ fade(0, 0, f, 0); tx.fillRect(0, 0, f, h); fade(w, 0, w - f, 0); tx.fillRect(w - f, 0, f, h); }
-  else{ fade(0, 0, 0, f); tx.fillRect(0, 0, w, f); fade(0, h, 0, h - f); tx.fillRect(0, h - f, w, f); }
-  x.drawImage(t, px, py); x.restore();
-}
-
-/* 밝은 스튜디오 배경 + 자연스러운 그림자 위에 오려낸 옷 올리기 */
-function studioScene(x, cut, dx, dy, dw, dh, opt = {}){
-  const top = opt.top ?? .07, bot = opt.bottom ?? .09, side = opt.side ?? .1;
-  x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip();
-  // 벽: 위는 살짝 따뜻한 회백색, 옷 뒤는 밝게
-  const g = x.createLinearGradient(0, dy, 0, dy + dh);
-  g.addColorStop(0, '#EEE8E0'); g.addColorStop(.45, '#F8F5F0'); g.addColorStop(.82, '#F6F2EC'); g.addColorStop(1, '#ECE5DB');
-  x.fillStyle = g; x.fillRect(dx, dy, dw, dh);
-  const iw = cut.naturalWidth || cut.width, ih = cut.naturalHeight || cut.height;
-  const aw = dw * (1 - side * 2), ah = dh * (1 - top - bot);
-  const s = Math.min(aw / iw, ah / ih), w = iw * s, h = ih * s;
-  const cx = dx + dw / 2, gx = cx - w / 2;
-  const gy = dy + dh * top + (ah - h) * .55;
-  // 옷 뒤에서 비추는 부드러운 조명
-  const ly = gy + h * .42, R = Math.max(dw, dh) * .62;
-  const lg = x.createRadialGradient(cx, ly, 0, cx, ly, R);
-  lg.addColorStop(0, 'rgba(255,255,255,.95)'); lg.addColorStop(.55, 'rgba(255,255,255,.35)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = lg; x.fillRect(dx, dy, dw, dh);
-  // 가장자리 살짝 어둡게(비네트)
-  const vg = x.createRadialGradient(cx, dy + dh * .48, Math.min(dw, dh) * .45, cx, dy + dh * .48, Math.hypot(dw, dh) * .62);
-  vg.addColorStop(0, 'rgba(120,100,80,0)'); vg.addColorStop(1, 'rgba(120,100,80,.10)');
-  x.fillStyle = vg; x.fillRect(dx, dy, dw, dh);
-  // 바닥 그림자(옷 아래 넓고 흐리게)
-  const bw = (cut.bottomW || .7) * w, fy = gy + h + Math.max(6, dh * .012);
-  x.save(); x.translate(cx, fy); x.scale(1, .12);
-  const fg = x.createRadialGradient(0, 0, 0, 0, 0, bw * .62);
-  fg.addColorStop(0, 'rgba(70,52,36,.22)'); fg.addColorStop(.6, 'rgba(70,52,36,.08)'); fg.addColorStop(1, 'rgba(70,52,36,0)');
-  x.fillStyle = fg; x.beginPath(); x.arc(0, 0, bw * .62, 0, Math.PI * 2); x.fill(); x.restore();
-  // 벽에 지는 그림자: 옷 모양 그대로, 옷은 화면 밖에 그리고 그림자만 제자리에 떨어뜨려요
-  const OFF = 20000;
-  const sh = (col, blur, ox, oy) => { x.shadowColor = col; x.shadowBlur = blur; x.shadowOffsetX = OFF + ox; x.shadowOffsetY = oy; x.drawImage(cut, gx - OFF, gy, w, h); };
-  sh('rgba(72,54,38,.20)', dh * .045, dw * .014, dh * .022); // 넓고 은은한 그림자
-  sh('rgba(72,54,38,.16)', dh * .010, dw * .004, dh * .006); // 옷 가장자리 접지 그림자
-  x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetX = 0; x.shadowOffsetY = 0;
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-  x.drawImage(cut, gx, gy, w, h);
-  x.restore();
-}
-
 /* ---------------- 무료 배경 지우기 (브라우저 안에서, 서버로 안 보냄) ---------------- */
 // @imgly/background-removal (AGPL-3.0). 모델·엔진은 처음 한 번 내려받고 브라우저가 저장해 둬요.
 const BGR_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
@@ -875,21 +871,129 @@ function wrapLines(x, text, maxW, maxLines = 2){
   if(lines.length > maxLines){ const keep = lines.slice(0, maxLines); keep[maxLines - 1] = keep[maxLines - 1].replace(/.{1}$/, '…'); return keep; }
   return lines;
 }
-function brandMark(x, W, y, color, align = 'center', size = 22){
-  if(LOGO){ const h = size * 2.1, w = LOGO.naturalWidth / LOGO.naturalHeight * h; const xx = align === 'center' ? (W - w) / 2 : align === 'right' ? W - 56 - w : 56; x.drawImage(LOGO, xx, y - h * .75, w, h); return; }
-  x.font = `600 ${size}px ${SANS}`; x.fillStyle = color; x.textAlign = align; x.textBaseline = 'alphabetic';
-  if('letterSpacing' in x) x.letterSpacing = (size * .28) + 'px';
-  x.fillText('FASHION  SAMSUNGDONG', align === 'center' ? W / 2 : align === 'right' ? W - 56 : 56, y);
-  if('letterSpacing' in x) x.letterSpacing = '0px';
+const fontSeen = {};
+function loadFonts(text){ // 크기를 재기 전에, 들어갈 글자까지 글씨체를 불러와요
+  return fontSeen[text] = fontSeen[text] || Promise.race([Promise.all(['400 90px Anton','italic 500 40px "Playfair Display"','700 60px "Noto Serif KR"','500 28px Pretendard','700 40px Pretendard','800 46px Pretendard','900 60px Pretendard'].map(f => document.fonts.load(f, text).catch(() => null))), sleep(4000)]);
 }
-let fontsReady = null;
-function loadFonts(){
-  if(!fontsReady){
-    const want = ['400 90px Anton','italic 500 40px "Playfair Display"','900 60px Pretendard','500 30px "Noto Serif KR"','700 60px "Noto Serif KR"','500 28px Pretendard','600 24px Pretendard','700 40px Pretendard','800 46px Pretendard'];
-    fontsReady = Promise.race([Promise.all(want.map(f => document.fonts.load(f, '패션삼성동 NEW IN').catch(() => null))), sleep(4000)]);
+/* ---- 층(레이어) 방식: 디자인을 바탕·옷·글자로 나눠 쌓아서 나중에 하나씩 고칠 수 있어요 ---- */
+// doc = { w, h, pid, bg, deco, layers:[ plate(바탕·장식 그림) | subj(옷) | crop(확대) | text(글자) ] }
+let REC = null;
+const isKo = s => /[가-힣ㄱ-ㅎ]/.test(s || '');
+const wordFont = s => isKo(s) ? { f:SANS, w:900 } : { f:DISP, w:400 };
+const scriptFont = s => isKo(s) ? { f:SERIF, w:700 } : { f:DIDOT, w:'italic 500' };
+function typeTxt(it){
+  if(it.type !== 'custom') return TYPE_TXT[it.type] || TYPE_TXT.new;
+  const p = (it.purpose || '').trim(); return { word:p, script:p, eye:p, kr:p };
+}
+const factsOf = it => [it.color && ['컬러', it.color], it.size && ['사이즈', it.size], ...(it.notes || []).map(n => ['포인트', n])].filter(Boolean);
+// 상품 정보와 이어진 글자. 저장한 디자인을 다른 상품에 쓸 때 이 값으로 바뀌어요
+function roleText(k, it){
+  const tt = typeTxt(it), off = offRate(it), m = /^f([kv])(\d)$/.exec(k);
+  if(m){ const f = factsOf(it)[+m[2]]; return f ? f[m[1] === 'k' ? 0 : 1] : ''; }
+  return { price:it.price ? won(it.price) : '', was:off ? won(it.was) : '', off:off ? off + '%' : '', word:off ? off + '%' : tt.word, script:tt.script, tag:it.event || tt.kr,
+    head:it.hook || it.name, name:it.name || it.hook, hook:it.hook, store:S.stName || '패션삼성동', shop:shopLine(), contact:S.stContact || S.stLoc || '' }[k] || '';
+}
+const roleOf = (s, it) => ['price','was','script','tag','head','hook','name','store','shop','contact'].find(k => roleText(k, it) === s);
+function addPlate(){ REC.plate = { type:'plate', img:null }; REC.doc.layers.push(REC.plate); }
+function flushPlate(){
+  const c = document.createElement('canvas'); c.width = REC.c.width; c.height = REC.c.height; c.getContext('2d').drawImage(REC.c, 0, 0);
+  const t = document.createElement('canvas'); t.width = 108; t.height = Math.round(108 * c.height / c.width); const tx = t.getContext('2d', { willReadFrequently:true }); tx.drawImage(c, 0, 0, t.width, t.height);
+  if(tx.getImageData(0, 0, t.width, t.height).data.some((v, i) => i % 4 === 3 && v)) REC.plate.img = c;
+  else REC.doc.layers.splice(REC.doc.layers.indexOf(REC.plate), 1);
+}
+function addPart(l){ // 옷·확대 사진: 지금까지 그린 바탕을 한 층으로 굳히고 그 위에 올려요
+  flushPlate(); const x = REC.c.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, REC.c.width, REC.c.height); x.restore(); REC.doc.layers.push(l); addPlate();
+}
+function subject(x, im, X, Y, w, h, o = {}){ addPart({ type:'subj', X, Y, w, h, v:o.v ?? .5, arch:!!o.arch, r:o.r || 0, dark:!!o.dark, soft:!!o.soft, cut:!!im.isCut }); }
+// 글자 한 줄: 폭(max)을 넘으면 줄여서 넣고, 차지한 폭을 돌려줘요
+function put(x, s, px, y, o){
+  if(!s) return 0;
+  const L = { type:'text', text:String(s), x:px, y, z:o.z, w:o.w || 700, f:o.f || SANS, c:o.c, a:o.a || 'left' };
+  ['max','wrap','bg','shape','r','strike'].forEach(k => { if(o[k]) L[k] = o[k]; });
+  const k = o.k || roleOf(L.text, REC.it); if(k) L.k = k;
+  REC.doc.layers.push(L); return layText(x, L).w;
+}
+// 두 줄까지 큰 제목. 마지막 줄 기준선이 y, 돌려주는 값은 제목 윗선
+function headUp(x, s, px, y, o){ put(x, s, px, y, { w:800, ...o, wrap:1 }); return layText(x, REC.doc.layers[REC.doc.layers.length - 1]).y0; }
+// 글자 층의 크기 계산. y는 마지막 줄 기준선
+function layText(x, L){
+  let z = L.z, lines = L.text.split('\n'); const set = () => { x.font = `${L.w} ${z}px ${L.f}`; }, wide = a => Math.max(...a.map(l => x.measureText(l).width));
+  if('letterSpacing' in x) x.letterSpacing = '0px'; set();
+  if(L.max && L.wrap && lines.length === 1){
+    for(;;){ set(); lines = wrapLines(x, L.text, L.max, 9); if((lines.length <= 2 && wide(lines) <= L.max) || z <= 34) break; z -= 3; }
   }
-  return fontsReady;
+  let w = wide(lines); if(L.max && w > L.max){ z = Math.max(18, Math.floor(z * L.max / w)); set(); w = wide(lines); }
+  const x0 = L.a === 'center' ? L.x - w / 2 : L.a === 'right' ? L.x - w : L.x, y0 = L.y - (lines.length - 1) * z * 1.2 - z * .9;
+  return { z, lines, w, x0, y0, h:L.y + z * .25 - y0 };
 }
+function drawText(x, L){
+  if(!L.text.trim()) return; const m = layText(x, L), z = m.z;
+  if(L.bg){
+    x.fillStyle = L.bg;
+    if(L.shape === 'circle'){ x.beginPath(); x.arc(m.x0 + m.w / 2, L.y - z * .35 - (m.lines.length - 1) * z * .6, L.r, 0, 7); x.fill(); }
+    else { const t = m.y0 - z * .39, h = L.y + z * .61 - t; roundRect(x, m.x0 - z * .75, t, m.w + z * 1.5, h, L.shape === 'box' ? z * .16 : Math.min(h / 2, z * .95)); x.fill(); }
+  }
+  x.save(); x.font = `${L.w} ${z}px ${L.f}`; x.textAlign = L.a; x.textBaseline = 'alphabetic'; x.fillStyle = L.c;
+  if(L.sh){ const q = x.getTransform().a; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = z * .22 * q; x.shadowOffsetY = z * .04 * q; }
+  m.lines.forEach((l, i) => x.fillText(l, L.x, L.y - (m.lines.length - 1 - i) * z * 1.2)); x.restore();
+  if(L.strike){ x.fillStyle = L.c; x.fillRect(m.x0, L.y - z * .37, m.w, Math.max(2, z * .08)); }
+}
+// 옷이 실제로 놓이는 자리
+function subjRect(L, im){
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  if(!im.isCut && !L.cut && !L.soft) return { x:L.X, y:L.Y, w:L.w, h:L.h, mask:true };
+  const s = Math.min(L.w / iw, L.h / ih), w = iw * s, h = ih * s; return { x:L.X + (L.w - w) / 2, y:L.Y + (L.h - h) * L.v, w, h };
+}
+const SHADOW = new WeakMap();
+function shadowOf(im, dark){ // 그림자는 한 번만 만들어 두고 다시 써요(편집할 때 끊기지 않게)
+  let m = SHADOW.get(im); if(!m) SHADOW.set(im, m = {}); if(m[dark]) return m[dark];
+  const s = 900 / Math.max(im.width, im.height), w = im.width * s, h = im.height * s, pad = 120, O = 4000, c = document.createElement('canvas'); c.width = w + pad * 2; c.height = h + pad * 2;
+  const x = c.getContext('2d'), sh = (a, b, dx, dy) => { x.shadowColor = `rgba(20,10,8,${a})`; x.shadowBlur = b; x.shadowOffsetX = O + dx; x.shadowOffsetY = dy; x.drawImage(im, pad - O, pad, w, h); };
+  sh(dark ? .42 : .26, 60, 18, 34); sh(.22, 14, 4, 8); return m[dark] = { c, pad, w };
+}
+function softPhoto(im, w, h, wide){ // 사진 가장자리를 부드럽게 녹여 바탕과 이어요
+  const t = document.createElement('canvas'); t.width = Math.round(w); t.height = Math.round(h); const x = t.getContext('2d'); w = t.width; h = t.height;
+  x.drawImage(im, 0, 0, w, h); x.globalCompositeOperation = 'destination-out'; const f = Math.round((wide ? w : h) * .07);
+  const fade = (a, b, c, d, r) => { const g = x.createLinearGradient(a, b, c, d); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(...r); };
+  if(wide){ fade(0, 0, f, 0, [0, 0, f, h]); fade(w, 0, w - f, 0, [w - f, 0, f, h]); } else { fade(0, 0, 0, f, [0, 0, w, f]); fade(0, h, 0, h - f, [0, h - f, w, f]); }
+  return t;
+}
+function drawSubj(x, L, im){
+  const r = subjRect(L, im); x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  if(im.isCut){ const s = shadowOf(im, L.dark), q = r.w / s.w; x.drawImage(s.c, r.x - s.pad * q, r.y - s.pad * q, s.c.width * q, s.c.height * q); x.drawImage(im, r.x, r.y, r.w, r.h); }
+  else if(r.mask){ if(L.arch) archPath(x, r.x, r.y, r.w, r.h); else roundRect(x, r.x, r.y, r.w, r.h, L.r); x.clip(); cover(x, im, r.x, r.y, r.w, r.h, .3); }
+  else if(L.soft) x.drawImage(softPhoto(im, r.w, r.h, r.w < L.w - 1), r.x, r.y, r.w, r.h);
+  else { roundRect(x, r.x, r.y, r.w, r.h, 24); x.clip(); x.drawImage(im, r.x, r.y, r.w, r.h); }
+  x.restore();
+}
+function drawCrop(x, L, im){
+  const iw = im.naturalWidth, ih = im.naturalHeight; let cw = Math.min(iw, ih) * .42, ch = cw * L.h / L.w; if(ch > ih){ cw *= ih / ch; ch = ih; }
+  const fy = im.isCut ? L.fy : L.fy + .08, sx = Math.max(0, Math.min(iw - cw, iw * L.fx - cw / 2)), sy = Math.max(0, Math.min(ih - ch, ih * fy - ch / 2));
+  x.drawImage(im, sx, sy, cw, ch, L.X, L.Y, L.w, L.h);
+}
+function drawBg(x, doc){
+  const b = doc.bg, { w, h } = doc;
+  if(b.c){ x.fillStyle = b.c; x.fillRect(0, 0, w, h); return; }
+  const iw = b.img.naturalWidth, ih = b.img.naturalHeight, s = Math.max(w / iw, h / ih), p = (b.pos ?? 50) / 100; x.drawImage(b.img, (w - iw * s) * p, (h - ih * s) * p, iw * s, ih * s);
+  if(b.dim){ x.fillStyle = b.dim > 0 ? `rgba(12,9,8,${b.dim / 100})` : `rgba(255,253,250,${-b.dim / 100})`; x.fillRect(0, 0, w, h); }
+}
+function renderDoc(x, doc, im, k = 1){
+  x.save(); x.scale(k, k); let first = true;
+  for(const L of doc.layers){
+    if(L.type === 'plate'){ if(first){ first = false; if(doc.bg) drawBg(x, doc); else x.drawImage(L.img, 0, 0, doc.w, doc.h); } else if(doc.deco !== false) x.drawImage(L.img, 0, 0, doc.w, doc.h); }
+    else if(L.hide) continue;
+    else if(L.type === 'subj') drawSubj(x, L, im);
+    else if(L.type === 'crop') drawCrop(x, L, im);
+    else drawText(x, L);
+  }
+  x.restore();
+}
+// 글자에 쓰인 글씨체를 그 글자까지 확실히 불러온 뒤에 그려요
+function docFonts(doc){ return Promise.race([Promise.all(doc.layers.filter(l => l.type === 'text').map(l => document.fonts.load(`${l.w} 40px ${l.f}`, l.text).catch(() => null))), sleep(4000)]); }
+async function docCanvas(doc, im){
+  await docFonts(doc); const c = document.createElement('canvas'); c.width = doc.w; c.height = doc.h; renderDoc(c.getContext('2d'), doc, im); return c;
+}
+async function compose(im, pf, it){ return docCanvas(await buildDoc(im, pf, it), im); }
 /* ---- 홍보 디자인: 글자는 크게 하나, 색은 뚜렷하게, 가격은 한눈에 ---- */
 const DISP = '"Anton", Pretendard, sans-serif', DIDOT = '"Playfair Display", "Noto Serif KR", serif';
 // bg 바탕, big 큰 글자, ink 바탕 위 글자, soft 옅은 바탕, deep 짙은 글자색
@@ -926,84 +1030,58 @@ const numOf = s => { const m = String(s || '').replace(/[,\s]/g, '').match(/^(\d
 const won = s => { const n = numOf(s); return n ? n.toLocaleString('ko-KR') + '원' : String(s || '').trim(); };
 // 정가와 판매가를 둘 다 적었을 때만 할인율을 계산해요
 function offRate(it){ const a = numOf(it.was), b = numOf(it.price); return a && b && a > b ? Math.floor((a - b) / a * 100) : 0; }
-// 글자 한 줄: 폭을 넘으면 줄여서 넣고, 차지한 폭을 돌려줘요
-function put(x, s, px, y, o){
-  const w = o.w || 700, f = o.f || SANS, ls = o.ls || 0; let z = o.z;
-  if('letterSpacing' in x) x.letterSpacing = ls + 'px';
-  x.font = `${w} ${z}px ${f}`; const m = x.measureText(s).width;
-  if(o.max && m > o.max){ z = Math.max(18, Math.floor(z * o.max / m)); x.font = `${w} ${z}px ${f}`; }
-  x.textAlign = o.a || 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = o.c; x.fillText(s, px, y);
-  const r = x.measureText(s).width; if('letterSpacing' in x) x.letterSpacing = '0px'; return r;
-}
-// 두 줄까지 큰 제목. 마지막 줄 기준선이 y가 되게 위로 쌓고, 제목 윗선을 돌려줘요
-function headUp(x, s, px, y, o){
-  const f = o.f || SANS, w = o.w || 800; let z = o.z, L;
-  if('letterSpacing' in x) x.letterSpacing = '0px';
-  for(;;){ x.font = `${w} ${z}px ${f}`; L = wrapLines(x, s, o.max, 9); if((L.length <= 2 && L.every(l => x.measureText(l).width <= o.max)) || z <= 34) break; z -= 3; }
-  L = L.slice(0, 2);
-  L.forEach((l, i) => put(x, l, px, y - (L.length - 1 - i) * z * 1.2, { ...o, z, w, f }));
-  return y - (L.length - 1) * z * 1.2 - z * .9;
-}
 function priceTag(x, it, px, y, o){ // 왼쪽 정렬 가격 묶음: 정가(취소선) → 할인율 + 판매가
   const off = offRate(it), z = o.z; let cx = px;
   if(!it.price) return;
-  if(off){
-    const ww = put(x, won(it.was), px, y - z * .98 - 6, { z:Math.max(34, Math.round(z * .42)), w:500, c:o.sub });
-    x.strokeStyle = o.sub; x.lineWidth = 3; x.beginPath(); x.moveTo(px, y - z * .98 - 18); x.lineTo(px + ww, y - z * .98 - 18); x.stroke();
-    cx += put(x, off + '%', px, y, { z, w:900, c:o.hot }) + z * .28;
-  }
-  put(x, won(it.price), cx, y, { z, w:900, c:o.c, max:o.max - (cx - px) });
+  if(off){ put(x, won(it.was), px, y - z * .98 - 6, { z:Math.max(34, Math.round(z * .42)), w:500, c:o.sub, strike:1, k:'was' }); cx += put(x, off + '%', px, y, { z, w:900, c:o.hot, k:'off' }) + z * .28; }
+  put(x, won(it.price), cx, y, { z, w:900, c:o.c, max:o.max - (cx - px), k:'price' });
 }
 function shopLine(){ return [S.stLoc, S.stName || '패션삼성동'].filter(Boolean).join(' '); }
 function mark(x, px, y, c, a = 'left', z = 32){
   if(LOGO){ const h = z * 1.9, w = LOGO.naturalWidth / LOGO.naturalHeight * h; x.drawImage(LOGO, a === 'left' ? px : a === 'right' ? px - w : px - w / 2, y - h * .75, w, h); return; }
   put(x, S.stName || '패션삼성동', px, y, { z, w:800, c, a });
 }
-// 옷 올리기: 오려낸 옷은 그림자와 함께, 일반 사진은 상자를 꽉 채워요
-function subject(x, im, X, Y, w, h, o = {}){
-  if(!im.isCut){
-    x.save(); if(o.arch) archPath(x, X, Y, w, h); else roundRect(x, X, Y, w, h, o.r ?? 0); x.clip(); cover(x, im, X, Y, w, h, .3); x.restore(); return;
-  }
-  const s = Math.min(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s, ix = X + (w - iw) / 2, iy = Y + (h - ih) * (o.v ?? .5), O = 20000;
-  x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-  const sh = (a, b, dx, dy) => { x.shadowColor = `rgba(20,10,8,${a})`; x.shadowBlur = b; x.shadowOffsetX = O + dx; x.shadowOffsetY = dy; x.drawImage(im, ix - O, iy, iw, ih); };
-  sh(o.dark ? .42 : .26, 60, 18, 34); sh(.22, 14, 4, 8);
-  x.shadowColor = 'transparent'; x.drawImage(im, ix, iy, iw, ih); x.restore();
-}
 function archPath(x, X, Y, w, h){ x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X, Y + w / 2); x.arc(X + w / 2, Y + w / 2, w / 2, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); }
 function glow(x, cx, cy, r, a){ const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
-function pill(x, s, X, Y, bg, c, z = 28, right){
-  x.font = `800 ${z}px ${SANS}`; const w = x.measureText(s).width + z * 1.5, h = z * 1.9, L = right ? X - w : X;
-  x.fillStyle = bg; roundRect(x, L, Y, w, h, h / 2); x.fill(); put(x, s, L + w / 2, Y + h * .68, { z, w:800, c, a:'center' });
-}
+function pill(x, s, X, Y, bg, c, z = 28){ put(x, s, X + z * .75, Y + z * 1.29, { z, w:800, c, bg, shape:'pill' }); }
 
-async function compose(im, pf, it){
-  await loadFonts();
+async function buildDoc(im, pf, it){
+  const tt = typeTxt(it); await loadFonts([it.name, it.hook, it.event, it.price, it.color, it.size, (it.notes || []).join(''), tt.word, tt.script, tt.kr, S.stName, S.stLoc, S.stContact, '컬러사이즈포인트원0123456789%,'].join(''));
   const W = pf.w, H = pf.h, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.fillStyle = '#F7F4EF'; x.fillRect(0, 0, W, H);
-  const frame = FRAMES.some(f => f[0] === ST.frame) ? ST.frame : 'poster';
-  if(frame === 'clean'){
-    photoArea(x, im, 0, 0, W, H);
-    x.globalAlpha = .9; brandMark(x, W, H - 44, im.isCut ? '#9a9187' : '#ffffff', 'right', 20); x.globalAlpha = 1; return c;
-  }
-  const tt = TYPE_TXT[it.type] || TYPE_TXT.new, P = TONES[ST.tone] || TONES[autoTone(im)];
+  const frame = FRAMES.some(f => f[0] === ST.frame) ? ST.frame : 'poster', P = TONES[ST.tone] || TONES[autoTone(im)];
   const story = H > 1700, sq = H < 1200, M = 60;
   const T = story ? 210 : 60, B = H - (story ? 270 : 56); // 스토리는 위아래가 앱 버튼에 가려져서 글자를 안쪽에 둬요
   const off = offRate(it), HOT = '#E4002B', name = (it.name || '').trim(), hook = (it.hook || '').trim(), head = hook || name, event = (it.event || '').trim();
   const D = { W, H, T, B, M, P, tt, off, HOT, name, hook, head, event, story, sq, it };
-  ({ poster:dPoster, price:dPrice, look:dLook, block:dBlock, detail:dDetail })[frame](x, im, D);
-  return c;
+  const doc = { w:W, h:H, pid:pf.id, bg:null, deco:true, layers:[] }; REC = { doc, c, it }; addPlate(); // 여기부터 flushPlate까지는 기다림 없이 한 번에
+  try{ ({ poster:dPoster, price:dPrice, look:dLook, block:dBlock, detail:dDetail, clean:dClean })[frame](x, im, D); flushPlate(); }finally{ REC = null; }
+  return doc;
+}
+// 0) 사진만
+function dClean(x, im, { W, H }){
+  if(im.isCut){
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#EEE8E0'); g.addColorStop(.45, '#F8F5F0'); g.addColorStop(.82, '#F6F2EC'); g.addColorStop(1, '#ECE5DB'); x.fillStyle = g; x.fillRect(0, 0, W, H); glow(x, W / 2, H * .46, W * .7, .8);
+    subject(x, im, W * .08, H * .06, W * .84, H * .86);
+  } else {
+    const ra = im.naturalWidth / im.naturalHeight, rb = W / H, near = Math.abs(ra - rb) / rb < .12, wide = ra < rb;
+    if(!near){ const g = wide ? x.createLinearGradient(0, 0, W, 0) : x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, edgeColor(im, wide ? 'left' : 'top')); g.addColorStop(1, edgeColor(im, wide ? 'right' : 'bottom')); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    subject(x, im, 0, 0, W, H, { soft:!near });
+  }
+  mark(x, W - 56, H - 44, im.isCut ? '#9a9187' : '#ffffff', 'right', 26);
 }
 // 1) 컬러 포스터: 옷이 큰 글자 앞으로 나와요
 function dPoster(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, sq }){
   x.fillStyle = P.bg; x.fillRect(0, 0, W, H); glow(x, W / 2, H * .5, W * .75, .16);
-  mark(x, M, T + 24, P.ink); put(x, event || tt.kr, W - M, T + 24, { z:32, w:700, c:P.ink, a:'right', max:W * .6 });
-  const word = off ? off + '%' : tt.word; let z = 700; x.font = `400 ${z}px ${DISP}`; if('letterSpacing' in x) x.letterSpacing = '0px';
-  const m = x.measureText(word); z = Math.min(z * (W - M * 1.5) / m.width, (H * (off ? .25 : sq ? .32 : .34)) / (m.actualBoundingBoxAscent / z));
-  x.font = `400 ${z}px ${DISP}`; const cap = x.measureText(word).actualBoundingBoxAscent, by = T + 70 + cap;
-  put(x, word, W / 2, by, { z, w:400, f:DISP, c:P.big, a:'center' });
+  mark(x, M, T + 24, P.ink); put(x, event || (it.type === 'custom' ? '' : tt.kr), W - M, T + 24, { z:32, w:700, c:P.ink, a:'right', max:W * .6 });
+  const word = off ? off + '%' : tt.word, wf = wordFont(word); let z = 700, cap = 0;
+  if(word){
+    x.font = `${wf.w} ${z}px ${wf.f}`; if('letterSpacing' in x) x.letterSpacing = '0px'; const m = x.measureText(word);
+    z = Math.min(z * (W - M * 1.5) / m.width, (H * (off ? .25 : sq ? .32 : .34)) / (m.actualBoundingBoxAscent / z)); x.font = `${wf.w} ${z}px ${wf.f}`; cap = x.measureText(word).actualBoundingBoxAscent;
+    put(x, word, W / 2, T + 70 + cap, { z, ...wf, c:P.big, a:'center', k:'word' });
+  }
   const lh = head || it.price ? (it.price && head ? 208 : 130) + (off ? 50 : 0) : 10;
-  const top = T + 70 + cap * (off ? .8 : im.isCut ? .5 : .62), bot = B - lh;
+  const top = T + 70 + cap * (isKo(word) ? 1.04 : off ? .8 : im.isCut ? .5 : .62), bot = B - lh;
   subject(x, im, im.isCut ? 90 : W * .2, top, im.isCut ? W - 180 : W * .6, bot - top - 20, { r:28, dark:true, v:.6 });
   if(it.price){
     if(head) put(x, head, M, B - 100 - (off ? 50 : 0), { z:54, w:800, c:P.ink, max:W - M * 2 });
@@ -1015,12 +1093,12 @@ function dPrice(x, im, { W, H, T, B, M, P, tt, off, HOT, head, name, hook, event
   const rows = (head ? 78 : 0) + (it.price ? (off ? 168 : 124) : 0) + (hook && name ? 48 : 0);
   const ph = rows ? rows + 168 + (H - B) - 56 : 110 + (H - B) - 56, y0 = H - ph;
   x.fillStyle = P.soft; x.fillRect(0, 0, W, H); glow(x, W / 2, y0 * .48, W * .6, .85);
-  if(im.isCut) subject(x, im, 60, T + 20, W - 120, y0 - T - 50, { v:.5 }); else { x.save(); x.beginPath(); x.rect(0, 0, W, y0); x.clip(); cover(x, im, 0, 0, W, y0, .3); x.restore(); }
+  if(im.isCut) subject(x, im, 60, T + 20, W - 120, y0 - T - 50); else subject(x, im, 0, 0, W, y0);
   x.fillStyle = '#fff'; x.fillRect(0, y0, W, ph);
   pill(x, event || tt.kr, M, T, off || it.type === 'sale' ? HOT : P.deep, '#fff', 34);
   let y = y0 + 40;
   if(hook && name){ put(x, hook, M, y + 34, { z:32, w:600, c:HOT, max:W - M * 2 }); y += 48; }
-  if(head){ put(x, name || hook, M, y + 54, { z:52, w:700, c:'#1A1A1A', max:W - M * 2 }); y += 78; }
+  if(head){ put(x, name || hook, M, y + 54, { k:'name', z:52, w:700, c:'#1A1A1A', max:W - M * 2 }); y += 78; }
   if(it.price){ y += off ? 168 : 124; priceTag(x, it, M, y - 14, { z:104, c:'#111', sub:'#8d8d8d', hot:HOT, max:W - M * 2 }); }
   mark(x, M, B, '#1A1A1A'); put(x, S.stContact || S.stLoc || '', W - M, B, { z:30, w:600, c:'#6c6862', a:'right', max:W * .6 });
 }
@@ -1032,61 +1110,59 @@ function dLook(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, 
     subject(x, im, 20, T + 10, W - 40, (head || it.price ? H * (sq ? .74 : .77) : H * .93) - T, { v:.4, dark:true });
   } else {
     const rh = Math.min(H, Math.max(H * .7, W * im.naturalHeight / im.naturalWidth));
-    x.fillStyle = dark; x.fillRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, rh); x.clip(); cover(x, im, 0, 0, W, rh, .3); x.restore();
+    x.fillStyle = dark; x.fillRect(0, 0, W, H); subject(x, im, 0, 0, W, rh);
     if(rh < H){ const g = x.createLinearGradient(0, rh * .7, 0, rh); g.addColorStop(0, 'rgba(23,18,15,0)'); g.addColorStop(1, dark); x.fillStyle = g; x.fillRect(0, rh * .7, W, rh * .3 + 1); }
     const g2 = x.createLinearGradient(0, 0, 0, T + 120); g2.addColorStop(0, 'rgba(15,10,8,.45)'); g2.addColorStop(1, 'rgba(15,10,8,0)'); x.fillStyle = g2; x.fillRect(0, 0, W, T + 120);
   }
   const g = x.createLinearGradient(0, H * .45, 0, H); [0, .04, .16, .4, .66, .82, .9].forEach((a, i) => g.addColorStop(i / 6, `rgba(15,10,8,${a})`));
   x.fillStyle = g; x.fillRect(0, H * .45, W, H * .55);
   const top = im.isCut ? P.ink : '#fff';
-  mark(x, M, T + 24, top); put(x, event || tt.kr, W - M, T + 24, { z:32, w:700, c:top, a:'right', max:W * .6 });
+  mark(x, M, T + 24, top); put(x, event || (it.type === 'custom' ? '' : tt.kr), W - M, T + 24, { z:32, w:700, c:top, a:'right', max:W * .6 });
   let y = B;
   if(it.price){ const z = 60; priceTag(x, it, M, y, { z, c:'#fff', sub:'rgba(255,255,255,.75)', hot:'#FF8A7A', max:W - M * 2 }); y -= off ? 134 : 90; }
   if(hook && name){ put(x, name, M, y, { z:36, w:500, c:'rgba(255,255,255,.88)', max:W - M * 2 }); y -= 64; }
   if(head) y = headUp(x, head, M, y, { z:sq ? 84 : 100, f:SERIF, w:700, max:W - M * 2, c:'#fff' }) - 26;
-  put(x, tt.script, M, y, { z:head ? 46 : 110, f:DIDOT, w:'italic 500', c:'#fff' });
+  put(x, tt.script, M, y, { z:head ? 46 : 110, ...scriptFont(tt.script), max:W - M * 2, k:'script', c:'#fff' });
 }
 // 4) 컬러블록: 아치 창에서 옷이 튀어나와요
 function dBlock(x, im, { W, H, T, B, M, P, tt, off, head, name, hook, event, it, story, sq }){
-  const info = !!(head || it.price), two = head && it.price;
+  const info = !!(head || it.price), both = head && it.price;
   x.font = `700 ${sq ? 60 : 72}px ${SERIF}`; const twoLine = head && x.measureText(head).width > W - M * 2;
-  const split = info ? B - (two ? (sq ? 230 : 270) : 170) - (twoLine ? 90 : 0) : B - 120;
+  const split = info ? B - (both ? (sq ? 230 : 270) : 170) - (twoLine ? 90 : 0) : B - 120;
   x.fillStyle = P.soft; x.fillRect(0, 0, W, H); x.fillStyle = P.bg; x.fillRect(0, split, W, H - split);
   const aw = sq ? 560 : 720, ay = T + (sq ? 70 : 96), ax = (W - aw) / 2;
-  mark(x, M, T + 24, P.deep); put(x, event || tt.kr, W - M, T + 24, { z:32, w:700, c:P.deep, a:'right', max:W * .6 });
+  mark(x, M, T + 24, P.deep); put(x, event || (it.type === 'custom' ? '' : tt.kr), W - M, T + 24, { z:32, w:700, c:P.deep, a:'right', max:W * .6 });
   x.fillStyle = P.bg; archPath(x, ax, ay, aw, split - ay + 1); x.fill();
   if(im.isCut) subject(x, im, 70, ay + 34, W - 140, split - ay - 24, { v:.6 }); else subject(x, im, ax + 22, ay + 22, aw - 44, split - ay - 22, { arch:true });
   // 둥근 배지: 할인율이 있으면 할인율, 없으면 목적
-  const r = sq ? 92 : 108, bx = W - M - r + 10, byy = ay + r + (sq ? 20 : 50); x.fillStyle = off ? '#E4002B' : P.big; x.beginPath(); x.arc(bx, byy, r, 0, 7); x.fill();
+  const r = sq ? 92 : 108, bx = W - M - r + 10, byy = ay + r + (sq ? 20 : 50);
   const bc = off ? '#fff' : (P.big === '#23211E' || P.big === '#B8143C' || P.big === '#1D3B8B' ? '#fff' : P.deep);
-  put(x, off ? off + '%' : tt.word, bx, byy + (off ? r * .27 : r * .2), { z:off ? r * .8 : r * .6, f:DISP, w:400, c:bc, a:'center', max:r * 1.6 });
-  if(!info){ put(x, tt.script, W / 2, B - 20, { z:76, f:DIDOT, w:'italic 500', c:P.ink, a:'center' }); return; }
+  const bw = off ? off + '%' : tt.word, ws = bw.split(' '), half = Math.ceil(ws.length / 2), two = bw.length > 5 && ws.length > 1, bt = two ? ws.slice(0, half).join(' ') + '\n' + ws.slice(half).join(' ') : bw, bz = off ? r * .8 : r * .6;
+  x.font = `${wordFont(bw).w} ${bz}px ${wordFont(bw).f}`; const fz = Math.min(bz, bz * r * 1.6 / Math.max(1, ...bt.split('\n').map(l => x.measureText(l).width)));
+  put(x, bt, bx, byy + fz * (two ? .95 : .35), { z:fz, ...wordFont(bw), c:bc, a:'center', bg:off ? '#E4002B' : P.big, shape:'circle', r, k:'word' });
+  if(!info){ put(x, tt.script, W / 2, B - 20, { z:76, ...scriptFont(tt.script), max:W - M * 2, k:'script', c:P.ink, a:'center' }); return; }
   if(head) headUp(x, head, W / 2, it.price ? B - 118 : B - 40, { z:sq ? 60 : 72, f:SERIF, w:700, max:W - M * 2, c:P.ink, a:'center' });
   if(it.price){
-    const p = won(it.price); x.font = `800 50px ${SANS}`; const pw = Math.min(W - M * 2, x.measureText(p).width + 90);
-    x.fillStyle = P.ink; roundRect(x, (W - pw) / 2, B - 78, pw, 84, 42); x.fill(); put(x, p, W / 2, B - 18, { z:50, w:800, c:P.bg, a:'center', max:pw - 50 });
+    put(x, won(it.price), W / 2, B - 18, { z:50, w:800, c:P.bg, a:'center', max:W - M * 2 - 90, bg:P.ink, shape:'pill', k:'price' });
   }
 }
 // 5) 디테일: 전체 모습 + 확대 두 장 + 상품 정보
 function dDetail(x, im, { W, H, T, B, M, P, tt, off, HOT, head, name, hook, event, it, sq }){
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  const facts = [it.color && ['컬러', it.color], it.size && ['사이즈', it.size], ...(it.notes || []).map(n => ['포인트', n])].filter(Boolean).slice(0, sq ? 2 : 3);
+  const facts = factsOf(it).slice(0, sq ? 2 : 3);
   const ih = (head ? 84 : 0) + (it.price ? (off ? 138 : 96) : 0) + (facts.length ? 18 : 0) + facts.length * 50 + 74;
-  put(x, tt.script, M, T + 44, { z:60, f:DIDOT, w:'italic 500', c:P.deep }); put(x, event || shopLine(), W - M, T + 38, { z:31, w:700, c:'#5c5751', a:'right', max:W * .55 });
+  put(x, tt.script, M, T + 44, { z:60, ...scriptFont(tt.script), max:W * .42, k:'script', c:P.deep }); put(x, event || shopLine(), W - M, T + 38, { z:31, w:700, c:'#5c5751', a:'right', max:W * .55 });
   const gy = T + 84, gh = B - ih - gy, g = 14, sw = Math.min((gh - g) / 2, 330), mw = W - M * 2 - g - sw, X2 = M + mw + g;
-  x.save(); x.beginPath(); x.rect(M, gy, mw, gh); x.clip(); x.fillStyle = P.soft; x.fillRect(M, gy, mw, gh); glow(x, M + mw / 2, gy + gh * .45, mw * .7, .7);
-  if(im.isCut) subject(x, im, M + 24, gy + 24, mw - 48, gh - 48); else cover(x, im, M, gy, mw, gh, .3); x.restore();
-  const iw = im.naturalWidth, ihh = im.naturalHeight, qh = (gh - g) / 2;
-  [[.5, im.isCut ? .2 : .3], [.52, im.isCut ? .56 : .62]].forEach(([fx, fy], i) => { // 옷의 위쪽과 가운데를 확대
-    const cw = Math.min(iw, ihh) * .42, ch = cw * qh / sw, Y = gy + i * (qh + g);
-    x.fillStyle = i ? P.bg : P.soft; x.fillRect(X2, Y, sw, qh);
-    const sx = Math.max(0, Math.min(iw - cw, iw * fx - cw / 2)), sy = Math.max(0, Math.min(ihh - ch, ihh * fy - ch / 2)); x.drawImage(im, sx, sy, cw, Math.min(ch, ihh), X2, Y, sw, qh);
-  });
+  x.save(); x.beginPath(); x.rect(M, gy, mw, gh); x.clip(); x.fillStyle = P.soft; x.fillRect(M, gy, mw, gh); glow(x, M + mw / 2, gy + gh * .45, mw * .7, .7); x.restore();
+  if(im.isCut) subject(x, im, M + 24, gy + 24, mw - 48, gh - 48); else subject(x, im, M, gy, mw, gh);
+  const qh = (gh - g) / 2, spots = [[.5, .2], [.52, .56]]; // 옷의 위쪽과 가운데를 확대
+  spots.forEach((_, i) => { x.fillStyle = i ? P.bg : P.soft; x.fillRect(X2, gy + i * (qh + g), sw, qh); });
+  spots.forEach(([fx, fy], i) => addPart({ type:'crop', X:X2, Y:gy + i * (qh + g), w:sw, h:qh, fx, fy }));
   let y = gy + gh + 24;
-  if(head){ put(x, name || hook, M, y + 58, { z:56, w:800, c:'#161616', max:W - M * 2 }); y += 84; }
+  if(head){ put(x, name || hook, M, y + 58, { k:'name', z:56, w:800, c:'#161616', max:W - M * 2 }); y += 84; }
   if(it.price){ y += off ? 138 : 96; priceTag(x, it, M, y - 14, { z:76, c:'#161616', sub:'#8d8d8d', hot:HOT, max:W - M * 2 }); }
   if(facts.length) y += 18;
-  facts.forEach(([k, v]) => { put(x, k, M, y + 36, { z:30, w:700, c:P.deep }); put(x, v, M + 120, y + 36, { z:31, w:500, c:'#3a3632', max:W - M * 2 - 120 }); y += 50; });
+  facts.forEach(([k, v], i) => { put(x, k, M, y + 36, { k:'fk' + i, z:30, w:700, c:P.deep }); put(x, v, M + 120, y + 36, { k:'fv' + i, z:31, w:500, c:'#3a3632', max:W - M * 2 - 120 }); y += 50; });
   mark(x, W - M, B, '#161616', 'right', 30);
 }
 function roundRect(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
@@ -1160,21 +1236,20 @@ async function runOne(r, demo){
   }
   updateCard(r);
 }
-async function renderOutputs(r){
-  r.outputs.forEach(o => URL.revokeObjectURL(o.url));
-  r.outputs = [];
-  for(const pid of ST.platforms){
-    const pf = PLATFORMS.find(p => p.id === pid);
-    const c = await compose(r.src, pf, r.it);
-    const blob = await canvasBlob(c, 'image/jpeg', .93);
-    r.outputs.push({ pid, blob, url:URL.createObjectURL(blob) });
+async function renderOutputs(r){ // 직접 꾸민 것(r.edits)은 디자인을 바꿔도 그대로 둬요
+  const outs = [], ed = r.edits || {}, keys = r.solo ? [] : ST.platforms.slice(); Object.keys(ed).forEach(k => { if(!PLATFORMS.some(p => p.id === k)) keys.push(k); });
+  for(const key of keys){
+    const e = ed[key], c = e ? await docCanvas(e.doc, e.im) : await compose(r.src, PLATFORMS.find(p => p.id === key), r.it), blob = await canvasBlob(c, 'image/jpeg', .93);
+    outs.push({ pid:key, w:c.width, h:c.height, edited:!!e, blob, url:URL.createObjectURL(blob) });
   }
+  r.outputs.forEach(o => URL.revokeObjectURL(o.url)); r.outputs = outs;
 }
+const outName = o => (PLATFORMS.find(p => p.id === o.pid) || { t:'직접 꾸민 사진' }).t;
 async function rerenderOutputs(){
   for(const r of RESULTS){ if(r.status === 'done'){ await renderOutputs(r); updateCard(r); } }
 }
 const ENG_NAME = { gemini:'나노바나나', openai:'GPT 이미지', demo:'샘플 · AI 미사용', own:'무료 · AI 없이 꾸미기' };
-const sceneName = r => r.scene === 'own' ? `내 사진 ${r.idx + 1}` : SCENES.find(s => s.id === r.scene).t;
+const sceneName = r => r.title ? r.title : r.scene === 'own' ? `내 사진 ${r.idx + 1}` : SCENES.find(s => s.id === r.scene).t;
 function resCard(r){ const d = el('div', { class:'res', id:'r_' + r.id }); fillCard(d, r); return d; }
 function updateCard(r){ const d = document.getElementById('r_' + r.id); if(d) fillCard(d, r); }
 function fillCard(d, r){
@@ -1199,15 +1274,17 @@ function fillCard(d, r){
   if(r.engine === 'gemini' || r.engine === 'openai'){ const cmp = el('button', { class:'btn ghost sm' }, '원본과 비교'); cmp.onclick = () => showCompare(r); h.appendChild(cmp); }
   const outs = el('div', { class:'outs' });
   r.outputs.forEach(o => {
-    const pf = PLATFORMS.find(p => p.id === o.pid);
     const box = el('div', { class:'out' });
-    const im = el('div', { class:'im' }, `<img src="${o.url}" alt="${pf.t}">`); im.onclick = () => showImg(o.url);
-    box.appendChild(im); box.appendChild(el('small', {}, `${pf.t} · ${pf.w}×${pf.h}`));
+    const im = el('div', { class:'im' }, `<img src="${o.url}" alt="${outName(o)}">`); im.onclick = () => showImg(o.url);
+    box.appendChild(im); box.appendChild(el('small', {}, `${outName(o)} · ${o.w}×${o.h}${o.edited ? ' · 직접 꾸밈' : ''}`));
     const row = el('div', { class:'row' });
     const sv = el('button', { class:'btn ghost sm' }, '저장'); sv.onclick = () => saveOne(o, r);
     row.appendChild(sv);
     if(navigator.canShare){ const sh = el('button', { class:'btn ghost sm' }, '공유'); sh.onclick = () => shareOne(o, r); row.appendChild(sh); }
-    box.appendChild(row); outs.appendChild(box);
+    box.appendChild(row);
+    const eb = el('button', { class:'btn main sm' }, '직접 꾸미기'); eb.onclick = () => editOutput(r, o); box.appendChild(eb);
+    if(o.edited && !r.solo){ const un = el('button', { class:'linkbtn' }, '꾸미기 전으로'); un.onclick = async () => { if(!confirm('직접 꾸민 내용을 지우고 원래 디자인으로 돌릴까요?')) return; delete r.edits[o.pid]; await renderOutputs(r); updateCard(r); }; box.appendChild(un); }
+    outs.appendChild(box);
   });
   d.appendChild(outs);
 }
@@ -1216,7 +1293,7 @@ async function retry(r, engine){
   if(!confirm(`${sceneName(r)}을 ${ENG_NAME[engine]}로 한 장 더 만들어요. 요금이 나가요. 진행할까요?`)) return;
   run([{ scene:r.scene, engine }], false);
 }
-function fileName(o, r){ const pf = PLATFORMS.find(p => p.id === o.pid); const n = (r.it.name || '패션삼성동').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 30); return `${n}_${sceneName(r).replace(/\s/g, '')}_${pf.t.replace(/\s/g, '')}.jpg`; }
+function fileName(o, r){ const n = (r.it.name || '패션삼성동').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 30); return `${n}_${sceneName(r).replace(/[\\/:*?"<>|\s]/g, '')}_${outName(o).replace(/\s/g, '')}.jpg`; }
 function saveOne(o, r){ const a = el('a', { href:o.url, download:fileName(o, r) }); document.body.appendChild(a); a.click(); a.remove(); }
 async function shareOne(o, r){
   const f = new File([o.blob], fileName(o, r), { type:'image/jpeg' });
@@ -1235,13 +1312,246 @@ function showCompare(r){
 $('#viewer').onclick = () => $('#viewer').classList.remove('show');
 document.addEventListener('keydown', e => { if(e.key === 'Escape') $('#viewer').classList.remove('show'); });
 
+/* ---------------- 직접 꾸미기 ---------------- */
+// ED = { doc, im, it, done(doc, im), sel, tab, undo:[], dirty, name }
+let ED = null, edRaf = 0, edK = 1;
+const FONTS = [ ['고딕', SANS, 800], ['얇은 고딕', SANS, 500], ['명조', SERIF, 700], ['굵은 제목', '"Black Han Sans", ' + SANS, 400], ['손글씨', '"Nanum Pen Script", ' + SANS, 400], ['영문 포스터', DISP, 400], ['영문 필기', DIDOT, 'italic 500'] ];
+const SWATCH = ['#FFFFFF', '#1F1E1C', '#E4002B', '#7A1F2B', '#1F4A38', '#1D3B8B', '#F3C94B', '#E8B9B0', '#F3ECE2'];
+const snap = d => ({ ...d, bg:d.bg && { ...d.bg }, layers:d.layers.map(l => ({ ...l })) });
+const hex = c => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c || '#000'; const m = /^rgba?\((\d+), ?(\d+), ?(\d+)/.exec(x.fillStyle); return m ? '#' + m.slice(1, 4).map(n => (+n).toString(16).padStart(2, '0')).join('') : x.fillStyle; };
+async function editOutput(r, o){
+  if(busy){ toast('사진을 다 만든 뒤에 꾸밀 수 있어요'); return; }
+  const e = r.edits && r.edits[o.pid], im = e ? e.im : r.src;
+  const doc = e ? e.doc : await buildDoc(im, PLATFORMS.find(p => p.id === o.pid), r.it);
+  await openEditor({ doc, im, it:r.it, name:r.title || r.it.name || '', done:async (d, i) => { (r.edits = r.edits || {})[o.pid] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); } });
+}
+async function openEditor(o){
+  const doc = snap(o.doc); doc.layers.forEach(l => { if(l.type === 'subj' && !l.bw){ l.bw = l.w; l.bh = l.h; } });
+  await docFonts(doc);
+  ED = { ...o, doc, undo:[], dirty:false, sel:null, tab:'text' };
+  $('#toast').classList.remove('show'); $('#ed').hidden = false; document.body.style.overflow = 'hidden'; edFit(); edPanel();
+}
+function closeEditor(){ ED = null; $('#ed').hidden = true; document.body.style.overflow = ''; }
+function edMark(tag){ // 되돌리기 지점. 같은 손잡이를 계속 움직이는 동안은 한 번만 남겨요
+  if(tag && ED.tag === tag && Date.now() - ED.tagAt < 1200){ ED.tagAt = Date.now(); return; }
+  ED.tag = tag; ED.tagAt = Date.now(); ED.undo.push(snap(ED.doc)); if(ED.undo.length > 40) ED.undo.shift(); ED.dirty = true; $('#edUndo').disabled = false;
+}
+function edFit(){ // 휴대폰 자판이 올라와도 화면 안에 맞춰요
+  if(!ED) return; const vv = window.visualViewport, e = $('#ed');
+  if(vv){ e.style.height = vv.height + 'px'; e.style.top = vv.offsetTop + 'px'; }
+  const s = $('#edStage'), { w, h } = ED.doc, cw = Math.min(s.clientWidth - 24, (s.clientHeight - 20) * w / h), c = $('#edCv'), d = Math.min(2, window.devicePixelRatio || 1);
+  if(cw < 20) return;
+  c.style.width = cw + 'px'; c.style.height = cw * h / w + 'px'; c.width = Math.round(cw * d); c.height = Math.round(cw * d * h / w); edK = c.width / w; edDraw();
+}
+const edDraw = () => { if(!edRaf) edRaf = requestAnimationFrame(() => { edRaf = 0; if(ED) edPaint(); }); };
+function edPaint(){
+  const x = $('#edCv').getContext('2d'); x.clearRect(0, 0, x.canvas.width, x.canvas.height); renderDoc(x, ED.doc, ED.im, edK);
+  const L = ED.doc.layers[ED.sel]; if(!L || L.hide) return;
+  const b = edBox(L); x.save(); x.scale(edK, edK); x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeRect(b.x, b.y, b.w, b.h); x.strokeStyle = '#2F7BFF'; x.setLineDash([16, 10]); x.strokeRect(b.x, b.y, b.w, b.h); x.restore();
+}
+function edBox(L){
+  if(L.type === 'subj') return subjRect(L, ED.im);
+  if(L.type === 'crop') return { x:L.X, y:L.Y, w:L.w, h:L.h };
+  const x = $('#edCv').getContext('2d'); x.save(); const m = layText(x, L); x.restore(); const p = L.bg ? m.z * .75 : 12, w = Math.max(m.w, L.text.trim() ? 0 : 200);
+  const x0 = L.a === 'center' ? L.x - w / 2 : L.a === 'right' ? L.x - w : L.x; return { x:x0 - p, y:m.y0 - 12, w:w + p * 2, h:m.h + 20 };
+}
+/* 손가락으로 옮기기·두 손가락으로 크기 바꾸기 */
+const edPts = new Map(); let edDrag = null;
+const edPos = e => { const r = $('#edCv').getBoundingClientRect(), k = ED.doc.w / r.width; return { x:(e.clientX - r.left) * k, y:(e.clientY - r.top) * k }; };
+function edHit(p){
+  const inB = (L, s) => { const b = edBox(L); return p.x > b.x - s && p.x < b.x + b.w + s && p.y > b.y - s && p.y < b.y + b.h + s; }, A = ED.doc.layers, cur = A[ED.sel];
+  if(cur && !cur.hide && inB(cur, 14)) return ED.sel;
+  for(let i = A.length - 1; i >= 0; i--){ const L = A[i]; if(L.type !== 'plate' && !L.hide && (L.type !== 'text' || L.text.trim()) && inB(L, L.type === 'text' ? 14 : 0)) return i; }
+  return null;
+}
+const edMove = (L, dx, dy) => { if(L.type === 'text'){ L.x += dx; L.y += dy; } else { L.X += dx; L.Y += dy; } };
+function edScale(L, f){
+  if(L.type === 'text'){ edSize(L, L.z * f); return; }
+  const w = Math.max(80, Math.min(ED.doc.w * 4, L.w * f)); f = w / L.w; const h = L.h * f; L.X -= (w - L.w) / 2; L.Y -= (h - L.h) / 2; L.w = w; L.h = h;
+}
+function edSize(L, z){ z = Math.max(18, Math.min(700, z)); if(L.r) L.r *= z / L.z; L.z = z; if(L.max) L.max = Math.max(L.max, ED.doc.w * .94); }
+const edLum = c => { const n = parseInt(hex(c).slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; };
+const edReal = L => { const x = $('#edCv').getContext('2d'); x.save(); const z = layText(x, L).z; x.restore(); return z; };
+const edStage = $('#edStage');
+edStage.addEventListener('pointerdown', e => {
+  if(!ED) return; e.preventDefault(); if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  try{ edStage.setPointerCapture(e.pointerId); }catch(_){}
+  const p = edPos(e); edPts.set(e.pointerId, p);
+  if(edPts.size === 1){ const i = edHit(p); if(i !== ED.sel){ ED.sel = i; if(i !== null) ED.tab = ED.doc.layers[i].type === 'text' ? 'text' : 'subj'; edPanel(); edDraw(); } edDrag = { x:p.x, y:p.y, on:false }; }
+  else if(edPts.size === 2){ const [a, b] = [...edPts.values()]; edDrag = { d:Math.hypot(a.x - b.x, a.y - b.y) || 1, on:false }; }
+});
+edStage.addEventListener('pointermove', e => {
+  if(!ED || !edPts.has(e.pointerId)) return; const p = edPos(e); edPts.set(e.pointerId, p); const L = ED.doc.layers[ED.sel]; if(!L || L.hide || !edDrag) return;
+  if(edPts.size === 2 && edDrag.d){
+    const [a, b] = [...edPts.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1; if(!edDrag.on){ edMark(); edDrag.on = true; if(L.type === 'text') L.z = edReal(L); }
+    edScale(L, d / edDrag.d); edDrag.d = d;
+  } else if(edPts.size === 1 && edDrag.x !== undefined){
+    const dx = p.x - edDrag.x, dy = p.y - edDrag.y; if(!edDrag.on){ if(Math.hypot(dx, dy) < 10) return; edMark(); edDrag.on = true; }
+    edMove(L, dx, dy); edDrag.x = p.x; edDrag.y = p.y;
+  }
+  edDraw();
+});
+['pointerup', 'pointercancel'].forEach(t => edStage.addEventListener(t, e => { if(!edPts.delete(e.pointerId)) return; const on = edDrag && edDrag.on; edDrag = null; if(ED && on) edPanel(); }));
+/* 아래쪽 편집 칸 */
+const ROLE_T = { price:'가격', was:'정가', off:'할인율', word:'큰 글자', script:'영문 글자', tag:'혜택', head:'제목', name:'상품 이름', hook:'큰 제목', store:'매장', shop:'매장', contact:'문의' };
+const layName = L => L.type === 'subj' ? '옷 사진' : L.type === 'crop' ? '확대 사진' : L.text.trim().replace(/\s+/g, ' ').slice(0, 14) || ROLE_T[L.k] || '새 문구';
+function edRange(label, min, max, val, fn){
+  const r = el('label', { class:'ed-r' }, `<span>${label}</span>`), i = el('input', { type:'range', min, max, step:1, 'aria-label':label }); i.value = val;
+  i.oninput = () => { edMark(label + ED.sel); fn(+i.value); edDraw(); }; r.appendChild(i); return r;
+}
+function edColors(label, val, fn, none){
+  const r = el('div', { class:'ed-r' }, `<span>${label}</span>`), box = el('div', { class:'ed-l', style:'gap:9px;padding:5px 4px' }), cur = val ? hex(val).toUpperCase() : ''; r.appendChild(box);
+  if(none){ const n = el('button', { class:'chip' + (val ? '' : ' on') }, none); n.onclick = () => { edMark(); fn(''); edPanel(); edDraw(); }; box.appendChild(n); }
+  const p = el('input', { type:'color', class:'cp', 'aria-label':label + ' 직접 고르기' }); p.value = val ? hex(val) : '#ffffff'; p.oninput = () => { edMark(label + ED.sel); fn(p.value); edDraw(); }; box.appendChild(p);
+  SWATCH.forEach(c => { const b = el('button', { class:'sw' + (cur === c ? ' on' : ''), style:'background:' + c, 'aria-label':label + ' ' + c }); b.onclick = () => { edMark(); fn(c); edPanel(); edDraw(); }; box.appendChild(b); });
+  return r;
+}
+function edBtns(arr, cls = 'ed-l'){ const r = el('div', { class:cls }); arr.filter(Boolean).forEach(([t, fn, on]) => { const b = el('button', { class:'chip' + (on ? ' on' : '') }); b.textContent = t; b.onclick = fn; r.appendChild(b); }); return r; }
+const edAct = fn => () => { edMark(); fn(); edPanel(); edDraw(); };
+function edPick(types){ // 겹쳐서 누르기 어려운 것도 이름으로 골라요
+  const r = el('div', { class:'ed-l' });
+  ED.doc.layers.forEach((L, i) => { if(!types.includes(L.type)) return; const b = el('button', { class:'chip' + (i === ED.sel ? ' on' : '') + (L.hide ? ' off' : '') }); b.textContent = layName(L); b.onclick = () => { ED.sel = i; edPanel(); edDraw(); }; r.appendChild(b); });
+  return r;
+}
+function edHide(L){ if(L.mine){ ED.doc.layers.splice(ED.doc.layers.indexOf(L), 1); ED.sel = null; } else L.hide = !L.hide; }
+function edTop(L){ const A = ED.doc.layers; A.push(A.splice(A.indexOf(L), 1)[0]); ED.sel = A.length - 1; }
+function edPanel(){
+  $('#edUndo').disabled = !ED.undo.length; const D = ED.doc, tb = $('#edTabs'), b = $('#edBody'); tb.innerHTML = ''; b.innerHTML = '';
+  [['bg', '배경'], ['text', '문구'], ['subj', '옷 사진']].forEach(([k, t]) => { const c = el('button', { class:'chip' + (ED.tab === k ? ' on' : '') }, t); c.onclick = () => { ED.tab = k; const s = D.layers[ED.sel]; if(k === 'bg' || (s && (s.type === 'text') !== (k === 'text'))) ED.sel = null; if(k === 'subj' && ED.sel === null){ const i = D.layers.findIndex(l => l.type === 'subj'); ED.sel = i < 0 ? null : i; } edPanel(); edDraw(); }; tb.appendChild(c); });
+  let L = D.layers[ED.sel];
+  if(ED.tab === 'bg'){
+    b.appendChild(edBtns([['내 사진 넣기', () => $('#edBgFile').click(), D.bg && D.bg.img], ['원래 배경', edAct(() => { D.bg = null; D.deco = true; }), !D.bg], ['장식 ' + (D.deco === false ? '숨김' : '보임'), edAct(() => { D.deco = D.deco === false; }), D.deco !== false]]));
+    b.appendChild(edColors('바탕색', D.bg && D.bg.c, c => { D.bg = { c }; }));
+    if(D.bg && D.bg.img){ b.appendChild(edRange('위치', 0, 100, D.bg.pos ?? 50, v => { D.bg.pos = v; })); b.appendChild(edRange('밝기', -80, 80, -(D.bg.dim || 0), v => { D.bg.dim = -v; })); }
+    if(!ED.im.isCut) b.appendChild(el('p', { class:'ed-n' }, '배경을 지우지 않은 사진이에요. 배경이 가려지면 ‘옷 사진’에서 크기를 줄여 보세요.'));
+    return;
+  }
+  if(ED.tab === 'subj'){
+    b.appendChild(edPick(['subj', 'crop']));
+    if(!L || L.type === 'text'){ b.appendChild(el('p', { class:'ed-n' }, '사진을 눌러 고르고 손가락으로 끌어 옮기세요.')); return; }
+    if(L.type === 'subj') b.appendChild(edRange('크기', 20, 300, L.w / L.bw * 100, v => edScale(L, v / 100 * L.bw / L.w)));
+    b.appendChild(edBtns([['가운데로', edAct(() => { L.X = (D.w - L.w) / 2; })], ['맨 앞으로', edAct(() => edTop(L))], [L.hide ? '다시 보이기' : '숨기기', edAct(() => edHide(L))]]));
+    b.appendChild(el('p', { class:'ed-n' }, '끌어서 옮기고, 두 손가락으로 벌리면 커져요.')); return;
+  }
+  const add = el('button', { class:'chip' }, '+ 문구 넣기'); add.onclick = () => {
+    edMark(); D.layers.push({ type:'text', mine:true, text:'', x:D.w / 2, y:D.h / 2, z:64, w:800, f:SANS, c:'#1F1E1C', a:'center', max:D.w * .94 }); ED.sel = D.layers.length - 1; edPanel(); edDraw(); $('#edBody textarea').focus();
+  };
+  const list = edPick(['text']); list.prepend(add); b.appendChild(list); L = D.layers[ED.sel];
+  if(!L || L.type !== 'text'){ b.appendChild(el('p', { class:'ed-n' }, '바꿀 문구를 사진에서 누르거나 위에서 고르세요.')); return; }
+  const ta = el('textarea', { rows:Math.min(3, L.text.split('\n').length + 1), placeholder:'문구를 적어 주세요', 'aria-label':'문구' }); ta.value = L.text;
+  ta.oninput = () => { edMark('ta' + ED.sel); L.text = ta.value; delete L.k; edDraw(); edFont(L); const c = $('#edBody .chip.on'); if(c) c.textContent = layName(L); }; b.appendChild(ta);
+  b.appendChild(edRange('크기', 20, 500, edReal(L), v => { if(L.max) L.max = Math.max(L.max, D.w * .94); const z = edReal(L); if(z < L.z) { if(L.r) L.r *= L.z / z; L.z = z; } edSize(L, v); }));
+  b.appendChild(edColors('글자색', L.c, c => { L.c = c; }));
+  const fr = edBtns(FONTS.map(([t, f, w]) => [t, () => { edMark(); L.f = f; L.w = w; edFont(L); edPanel(); edDraw(); }, L.f === f && String(L.w) === String(w)])); b.appendChild(fr);
+  b.appendChild(edColors('글상자', L.bg, c => { if(c){ L.bg = c; L.shape = L.shape || 'box'; const a = edLum(c); if(Math.abs(a - edLum(L.c)) < .35) L.c = a > .55 ? '#1F1E1C' : '#FFFFFF'; } else { delete L.bg; } }, '없음'));
+  const al = a => edAct(() => { const x = $('#edCv').getContext('2d'); x.save(); const m = layText(x, L); x.restore(); L.x = a === 'left' ? m.x0 : a === 'center' ? m.x0 + m.w / 2 : m.x0 + m.w; L.a = a; });
+  b.appendChild(edBtns([['왼쪽 맞춤', al('left'), L.a === 'left'], ['가운데 맞춤', al('center'), L.a === 'center'], ['오른쪽 맞춤', al('right'), L.a === 'right'], ['그림자', edAct(() => { L.sh = !L.sh; }), L.sh], ['맨 앞으로', edAct(() => edTop(L))], [L.mine ? '지우기' : L.hide ? '다시 보이기' : '숨기기', edAct(() => edHide(L))]]));
+}
+function edFont(L){ clearTimeout(edFont.t); edFont.t = setTimeout(() => document.fonts.load(`${L.w} 40px ${L.f}`, L.text || '가').then(edDraw, () => {}), 120); }
+$('#edBgFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f || !ED) return; const me = ED;
+  try{
+    const u = URL.createObjectURL(f), im = await loadImg(u), s = Math.min(1, 1920 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const img = await loadImg(URL.createObjectURL(await canvasBlob(c, 'image/jpeg', .9))); if(ED !== me) return;
+    edMark(); ED.doc.bg = { img, pos:50, dim:0 }; edPanel(); edDraw();
+  }catch(_){ toast('이 사진은 읽을 수 없어요. JPG로 바꿔서 넣어 주세요'); }
+};
+$('#edUndo').onclick = () => { if(!ED.undo.length) return; ED.doc = ED.undo.pop(); ED.tag = null; ED.sel = null; edPanel(); edDraw(); };
+$('#edClose').onclick = () => { if(!ED.dirty || confirm('꾸민 내용을 버리고 닫을까요?')) closeEditor(); };
+$('#edDone').onclick = async () => {
+  const e = ED, b = $('#edDone'); if(b.disabled) return; b.disabled = true; e.doc.layers = e.doc.layers.filter(l => !(l.mine && !l.text.trim()));
+  try{ await e.done(e.doc, e.im); closeEditor(); toast('꾸민 내용을 넣었어요. ‘저장’이나 ‘공유’로 올리세요'); }catch(err){ console.error(err); toast('사진을 만들지 못했어요. 다시 눌러 주세요'); }finally{ b.disabled = false; }
+};
+new ResizeObserver(edFit).observe(edStage); window.addEventListener('resize', edFit); if(window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, edFit));
+window.addEventListener('beforeunload', e => { if(ED && ED.dirty) e.preventDefault(); });
+
+/* ---------------- 디자인 저장·불러오기 (이 기기의 IndexedDB) ---------------- */
+function idb(mode, fn){
+  return new Promise((res, rej) => {
+    const o = indexedDB.open('pss', 1); o.onupgradeneeded = () => o.result.createObjectStore('designs', { keyPath:'id' }); o.onerror = () => rej(o.error);
+    o.onsuccess = () => { const db = o.result, t = db.transaction('designs', mode), q = fn(t.objectStore('designs')); t.oncomplete = () => { db.close(); res(q.result); }; t.onabort = t.onerror = () => { db.close(); rej(t.error || q.error); }; };
+  });
+}
+async function packImg(im, png){ // 그림을 바이트로. 사파리에서도 안전하게 저장돼요
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0);
+  const b = await canvasBlob(c, png ? 'image/png' : 'image/jpeg', .92); return { t:b.type, b:await b.arrayBuffer() };
+}
+const unpackImg = async p => { const u = URL.createObjectURL(new Blob([p.b], { type:p.t })); const im = await loadImg(u); return im; };
+async function saveDesign(name, id){
+  const { doc, im, it } = ED, d = snap(doc); d.layers = d.layers.filter(l => !(l.mine && !l.text.trim()));
+  for(const l of d.layers) if(l.type === 'plate') l.img = await packImg(l.img, true);
+  if(d.bg && d.bg.img) d.bg.img = await packImg(d.bg.img);
+  const full = await docCanvas(doc, im), s = 360 / full.height, t = document.createElement('canvas'); t.width = Math.round(full.width * s); t.height = 360; t.getContext('2d').drawImage(full, 0, 0, t.width, t.height);
+  const rec = { id:id || 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, at:Date.now(), doc:d, im:await packImg(im, im.isCut), isCut:!!im.isCut, it, thumb:await packImg(t) };
+  await idb('readwrite', st => st.put(rec)); if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+async function openDesign(rec){
+  const doc = snap(rec.doc); for(const l of doc.layers) if(l.type === 'plate') l.img = await unpackImg(l.img);
+  if(doc.bg && doc.bg.img) doc.bg.img = await unpackImg(doc.bg.img); return doc;
+}
+function refill(doc, im, it){ // 저장한 디자인을 다른 상품에: 직접 고친 문구는 두고, 상품 정보 글자만 바꿔요
+  doc.layers.forEach(l => { if(l.type === 'subj') l.cut = !!im.isCut; if(l.type === 'text' && l.k){ const had = l.text.trim(); l.text = roleText(l.k, it); if(!l.text) l.hide = true; else if(!had) l.hide = false; } }); return doc;
+}
+let libTarget = null; // 불러온 디자인을 얹을 결과
+const libMsg = t => { $('#libMsg').textContent = t || ''; };
+async function openLib(){
+  libTarget = ED ? null : RESULTS.find(r => r.status === 'done' && r.src) || null; libMsg(''); $('#libList').innerHTML = ''; $('#libSave').hidden = !ED; if(ED) $('#libName').value = ED.name || ''; $('#libDlg').showModal(); await listLib();
+}
+async function listLib(){
+  const box = $('#libList'); let all; try{ all = await idb('readonly', s => s.getAll()); }catch(e){ console.error(e); libMsg('이 브라우저에서는 저장함을 열 수 없어요. 사생활 보호 모드라면 꺼 주세요.'); return; }
+  box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); box.innerHTML = '';
+  if(!all.length){ box.innerHTML = '<p class="ed-n" style="grid-column:1/-1">아직 저장한 디자인이 없어요. ‘직접 꾸미기’에서 저장·불러오기를 누르면 저장할 수 있어요.</p>'; return; }
+  all.sort((a, b) => b.at - a.at).forEach(rec => {
+    const d = el('div', { class:'lib-i' }), img = el('img', { alt:'' }), n = el('b'), at = el('small'); img.src = URL.createObjectURL(new Blob([rec.thumb.b], { type:rec.thumb.t })); n.textContent = rec.name; at.textContent = new Date(rec.at).toLocaleDateString('ko-KR'); d.append(img, n, at);
+    const go = (t, main, fn) => { const b = el('button', { class:'btn sm ' + (main ? 'main' : 'ghost') }, t); b.onclick = async () => { if(b.disabled) return; b.disabled = true; try{ await fn(); }catch(e){ console.error(e); libMsg('불러오지 못했어요. 다시 눌러 주세요.'); } b.disabled = false; }; d.appendChild(b); };
+    if(ED || libTarget) go('지금 사진에 쓰기', true, () => useDesign(rec, false));
+    go('저장한 그대로 열기', !(ED || libTarget), () => useDesign(rec, true));
+    const x = el('button', { class:'linkbtn' }, '지우기'); x.onclick = async () => { if(!confirm(`‘${rec.name}’ 디자인을 지울까요? 되돌릴 수 없어요.`)) return; await idb('readwrite', s => s.delete(rec.id)); listLib(); }; d.appendChild(x); box.appendChild(d);
+  });
+}
+async function useDesign(rec, own){
+  if(ED && ED.dirty && !confirm('지금 꾸미던 내용은 사라져요. 불러올까요?')) return;
+  if(busy){ libMsg('사진을 다 만든 뒤에 불러올 수 있어요.'); return; }
+  let doc = await openDesign(rec), im, it, done; const key = 'x' + Date.now().toString(36);
+  if(own){
+    im = await unpackImg(rec.im); im.isCut = rec.isCut; it = rec.it; let r = null;
+    done = async (d, i) => {
+      if(!r){ r = { id:Math.random().toString(36).slice(2), solo:true, title:rec.name, scene:'own', engine:'own', idx:0, status:'done', outputs:[], it, src:i, edits:{} }; if(!RESULTS.length) $('#results').innerHTML = ''; RESULTS.unshift(r); $('#results').prepend(resCard(r)); }
+      r.edits[key] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); $('#resultCard').scrollIntoView({ block:'start' });
+    };
+  } else if(ED){
+    im = ED.im; it = ED.it; const base = ED.done, same = ED.doc.w === doc.w && ED.doc.h === doc.h; if(!same) doc = fitDoc(doc, ED.doc.w, ED.doc.h); done = base; refill(doc, im, it);
+  } else {
+    const r = libTarget; im = r.src; it = r.it; refill(doc, im, it); done = async (d, i) => { (r.edits = r.edits || {})[key] = { doc:d, im:i }; await renderOutputs(r); updateCard(r); $('#resultCard').scrollIntoView({ block:'start' }); };
+  }
+  $('#libDlg').close(); await openEditor({ doc, im, it, name:own ? rec.name : it.name || '', done }); ED.dirty = !own; // 열자마자 닫으면 안 들어가니 한 번 물어봐요
+}
+function fitDoc(d, W, H){ // 크기가 다른 사진에 쓸 때: 바탕은 늘리고 글자와 옷은 비율대로
+  const s = Math.min(W / d.w, H / d.h), ox = (W - d.w * s) / 2, sy = H / d.h;
+  d.layers.forEach(l => {
+    if(l.type === 'text'){ l.x = ox + l.x * s; l.y = (l.y - l.z * .4) * sy + l.z * s * .4; l.z *= s; ['max', 'r'].forEach(k => { if(l[k]) l[k] *= s; }); }
+    else if(l.type !== 'plate'){ const cy = (l.Y + l.h / 2) * sy; l.X = ox + l.X * s; l.w *= s; l.h *= s; l.Y = cy - l.h / 2; if(l.bw){ l.bw *= s; l.bh *= s; } }
+  });
+  d.w = W; d.h = H; return d;
+}
+$('#libBtn').onclick = openLib; $('#edLib').onclick = openLib; $('#libClose').onclick = () => $('#libDlg').close();
+$('#libSaveBtn').onclick = async () => {
+  const b = $('#libSaveBtn'), name = $('#libName').value.trim(); if(!name){ libMsg('디자인 이름을 적어 주세요.'); $('#libName').focus(); return; }
+  if(b.disabled) return; b.disabled = true;
+  try{
+    const same = (await idb('readonly', s => s.getAll())).find(r => r.name === name); if(same && !confirm(`‘${name}’ 디자인이 이미 있어요. 지금 것으로 바꿀까요?`)) return;
+    libMsg('저장하고 있어요…'); await saveDesign(name, same && same.id); ED.name = name; await listLib(); libMsg(`‘${name}’ 저장했어요.`);
+  }catch(e){ console.error(e); libMsg(e && e.name === 'QuotaExceededError' ? '저장 공간이 부족해요. 안 쓰는 디자인을 지워 주세요.' : '저장하지 못했어요. 다시 눌러 주세요.'); }finally{ b.disabled = false; }
+};
+
 /* ---------------- 홍보 문구 ---------------- */
 const COPY_TABS = [ ['blog','블로그 글'], ['band','밴드 글'], ['insta','인스타 글'] ];
 let copyTab = 'blog', copyVar = 0;
 function pick(arr){ return arr[copyVar % arr.length]; }
 function josa(w, a, b){ const ch = String(w || '').trim().slice(-1); const c = ch.charCodeAt(0); if(c < 0xAC00 || c > 0xD7A3) return b; const jong = (c - 0xAC00) % 28; if(a === '으로') return (jong === 0 || jong === 8) ? b : a; return jong ? a : b; }
 function makeCopy(tab){
-  const it = info(), tt = TYPE_TXT[it.type] || TYPE_TXT.new;
+  const it = info(), tt = { ...typeTxt(it) }; tt.kr = tt.kr || '매장 소식';
   const name = it.name || '[상품 이름]', st = S.stName || '패션삼성동';
   const color = it.color ? `${it.color} 컬러` : '';
   const notes = it.notes.length ? it.notes : ['[특징을 적어 주세요]'];
@@ -1255,6 +1565,7 @@ function makeCopy(tab){
     style: [`오늘은 ${name}${josa(name,'으로','로')} 입기 좋은 코디를 제안해 드려요.`, `${name} 하나로 출근룩부터 주말룩까지 만들어 볼게요.`, `요즘 손님들께 가장 많이 추천드리는 ${name} 코디예요.`],
     sale: [`${st} 세일 소식 전해 드려요. 이번엔 ${name}${josa(name,'이에요','예요')}.`, `좋은 옷을 더 가볍게 만나실 기회예요. ${name} 세일 안내드려요.`, `기간 한정으로 ${name}${josa(name,'을','를')} 준비했어요.`],
     news: [`${st} 매장 소식 전해 드려요.`, `안녕하세요, ${st}${josa(st,'이에요','예요')}. 오늘은 매장 소식이에요.`, `${st}에서 알려 드릴 소식이 있어요.`]
+    ,custom: it.purpose ? [`${st}에서 ‘${it.purpose}’ 소식 전해 드려요.`, `안녕하세요, ${st}${josa(st,'이에요','예요')}. ‘${it.purpose}’에 맞춰 ${name}${josa(name,'을','를')} 준비했어요.`, `‘${it.purpose}’, ${name}${josa(name,'과','와')} 함께해 보세요.`] : [`${st} 매장 소식 전해 드려요.`]
   }[it.type];
   if(tab === 'blog'){
     const titles = [
@@ -1278,7 +1589,7 @@ $('#copyBtn').onclick = async () => { try{ await navigator.clipboard.writeText($
 $('#regenCopy').onclick = () => { copyVar++; renderCopy(); };
 $('#aiPromptBtn').onclick = async () => {
   const it = info();
-  const p = `너는 구미 옥계동 여성 셀렉트숍 "${S.stName || '패션삼성동'}"의 홍보 담당이야. 아래 상품으로 ${COPY_TABS.find(t => t[0] === copyTab)[1]}을 써 줘.\n\n- 목적: ${TYPE_TXT[it.type].kr}\n- 상품: ${it.name || '(미입력)'}\n- 색상: ${it.color || '(미입력)'}\n- 사이즈·소재: ${it.size || '(미입력)'}\n- 가격: ${it.price || '(미입력: 가격을 지어내지 말 것)'}\n- 특징: ${it.notes.join(' / ') || '(미입력)'}\n- 위치: ${S.stLoc || ''}\n- 문의: ${S.stContact || '(미입력)'}\n- 해시태그: ${S.stTags || ''}\n\n규칙: 30~50대 여성 손님에게 친근하고 단정한 말투. 과장 광고 표현 금지. 입력하지 않은 가격·할인율·숫자는 쓰지 말 것. 사진 들어갈 자리를 (사진 1)처럼 표시. ${copyTab === 'blog' ? '제목 후보 3개와 본문, 네이버 검색에 잘 걸리도록 지역명과 상품명을 자연스럽게 넣을 것.' : copyTab === 'band' ? '짧고 읽기 쉽게, 댓글 문의를 유도.' : '첫 줄에 눈길을 끄는 한 문장, 해시태그 10개 이내.'}`;
+  const p = `너는 구미 옥계동 여성 셀렉트숍 "${S.stName || '패션삼성동'}"의 홍보 담당이야. 아래 상품으로 ${COPY_TABS.find(t => t[0] === copyTab)[1]}을 써 줘.\n\n- 목적: ${typeTxt(it).kr || '(미입력)'}\n- 상품: ${it.name || '(미입력)'}\n- 색상: ${it.color || '(미입력)'}\n- 사이즈·소재: ${it.size || '(미입력)'}\n- 가격: ${it.price || '(미입력: 가격을 지어내지 말 것)'}\n- 특징: ${it.notes.join(' / ') || '(미입력)'}\n- 위치: ${S.stLoc || ''}\n- 문의: ${S.stContact || '(미입력)'}\n- 해시태그: ${S.stTags || ''}\n\n규칙: 30~50대 여성 손님에게 친근하고 단정한 말투. 과장 광고 표현 금지. 입력하지 않은 가격·할인율·숫자는 쓰지 말 것. 사진 들어갈 자리를 (사진 1)처럼 표시. ${copyTab === 'blog' ? '제목 후보 3개와 본문, 네이버 검색에 잘 걸리도록 지역명과 상품명을 자연스럽게 넣을 것.' : copyTab === 'band' ? '짧고 읽기 쉽게, 댓글 문의를 유도.' : '첫 줄에 눈길을 끄는 한 문장, 해시태그 10개 이내.'}`;
   try{ await navigator.clipboard.writeText(p); toast('요청문을 복사했어요. Claude나 ChatGPT에 붙여 넣으세요'); }catch(e){ $('#copyText').value = p; toast('아래 칸의 요청문을 복사해 쓰세요'); }
 };
 renderCopyTabs(); renderCopy();
@@ -1376,6 +1687,7 @@ $('#updCheck').onclick = () => checkUpdate(true);
 $('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').hidden = true; };
 $('#updGo').onclick = async () => {
   if(busy){ toast('사진을 만드는 중이에요. 끝난 뒤에 눌러 주세요'); return; }
+  if(ED){ toast('꾸미던 디자인을 먼저 저장하거나 닫아 주세요'); return; }
   if((PHOTOS.length || RESULTS.length) && !confirm('지금 적용하면 올린 사진과 만든 사진이 화면에서 사라져요.\n필요한 사진은 먼저 저장해 주세요. 상품 정보와 설정은 그대로 남아요.\n\n적용할까요?')) return;
   try{ await fetch(location.pathname, { cache:'reload' }); }catch(e){ toast('인터넷 연결을 확인해 주세요'); return; }
   location.reload();
