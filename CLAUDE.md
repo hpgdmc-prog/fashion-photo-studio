@@ -9,7 +9,7 @@
 - `index.html` 한 파일에 화면·스타일·스크립트 전부. 빌드 과정 없음.
 - `sw.js` 서비스워커(같은 출처 GET만 네트워크 우선 캐시, AI 요청은 건드리지 않음). 버전 올릴 때 `CACHE` 이름도 같이 바꿀 것.
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png` 설치용.
-- 버전: `index.html`의 `APP_VERSION`과 `sw.js`의 `pss-x.y.z`를 함께 올림. 현재 1.5.0.
+- 버전: `index.html`의 `APP_VERSION`과 `sw.js`의 `pss-x.y.z`를 함께 올림. 현재 1.5.1. 둘이 다르면 새 버전 알림(`checkUpdate()`)이 안 뜨거나 계속 뜸.
 
 ## 주요 구조 (index.html 스크립트)
 - `SCENES` 장면 6종(스튜디오·모델 착용·감성 배경·고스트·플랫레이·디테일), `PLATFORMS` 4종, `FRAMES` 디자인 6종(컬러 포스터·가격 강조·룩북·컬러블록·디테일 컷·사진만), `TONES` 바탕색 7종(`autoTone()`이 옷 색을 보고 고름).

@@ -125,6 +125,10 @@ dialog::backdrop{background:rgba(31,30,28,.35)}
 .viewer .cmp img{max-height:80vh}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;opacity:0;transition:.2s;pointer-events:none;max-width:90%}
 .toast.show{opacity:1}
+.upd{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:#fff;border-radius:16px;padding:8px 8px 8px 16px;font-size:14.5px;font-weight:600;box-shadow:0 10px 30px rgba(30,25,20,.28)}
+.upd[hidden]{display:none}
+.upd button{border:0;border-radius:11px;height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;background:#fff;color:var(--ink)}
+.upd button.x{background:transparent;color:#d8d2ca;padding:0 8px}
 .free{margin-top:14px;border:1.5px solid #ead9c7;border-radius:16px;padding:14px 16px;background:#fffaf4}
 .free b{font-size:14.5px}
 .free ol{margin:8px 0 10px;padding-left:20px;font-size:13.5px;color:var(--ink2);line-height:1.65}
@@ -326,10 +330,11 @@ footer{color:var(--ink3);font-size:12px;text-align:center;padding:20px 0 6px}
 </div></dialog>
 <div class="viewer" id="viewer"></div>
 <div class="toast" id="toast"></div>
+<div class="upd" id="upd" role="status" hidden><span>새 버전이 있어요</span><button id="updGo">지금 적용</button><button class="x" id="updLater">나중에</button></div>
 
 <script>
 'use strict';
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ---------------- 저장소 ---------------- */
@@ -1349,6 +1354,28 @@ $('#installBtn').onclick = async () => {
   installGuide(); $('#installDlg').showModal();
 };
 $('#installDlg').addEventListener('click', e => { if(e.target.id === 'installDlg') e.target.close(); });
+
+/* ---------------- 새 버전 알림 ---------------- */
+// 저절로 새로고침하지 않아요(올린 사진이 사라지지 않게). 버튼을 눌렀을 때만 바뀌어요.
+let updSkip = '', updAt = 0;
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for(let i = 0; i < 3; i++) if(x[i] !== y[i]) return x[i] > y[i]; return false; };
+async function checkUpdate(){
+  if(!location.protocol.startsWith('http') || Date.now() - updAt < 60000) return; updAt = Date.now();
+  try{
+    const r = await fetch('sw.js', { cache:'no-store' }); if(!r.ok) return;
+    const m = (await r.text()).match(/pss-(\d+\.\d+\.\d+)/);
+    if(m && newer(m[1], APP_VERSION) && m[1] !== updSkip){ $('#upd').dataset.v = m[1]; $('#upd').hidden = false; }
+  }catch(e){} // 인터넷이 없으면 다음에 다시 확인
+}
+$('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').hidden = true; };
+$('#updGo').onclick = async () => {
+  if(busy){ toast('사진을 만드는 중이에요. 끝난 뒤에 눌러 주세요'); return; }
+  if((PHOTOS.length || RESULTS.length) && !confirm('지금 적용하면 올린 사진과 만든 사진이 화면에서 사라져요.\n필요한 사진은 먼저 저장해 주세요. 상품 정보와 설정은 그대로 남아요.\n\n적용할까요?')) return;
+  try{ await fetch(location.pathname, { cache:'reload' }); }catch(e){ toast('인터넷 연결을 확인해 주세요'); return; }
+  location.reload();
+};
+checkUpdate(); setInterval(checkUpdate, 30 * 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) checkUpdate(); });
 
 /* ---------------- 홈 화면 앱 ---------------- */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
